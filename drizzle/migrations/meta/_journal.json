@@ -22,6 +22,20 @@
       "when": 1797425451502,
       "tag": "0002_profile_total_views",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797431145809,
+      "tag": "0003_phase2_creator_economy",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797431166073,
+      "tag": "0004_daily_video_earnings_job",
+      "breakpoints": true
     }
   ]
 }

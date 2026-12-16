@@ -86,6 +86,40 @@ export type Database = {
           },
         ]
       }
+      coin_packages: {
+        Row: {
+          bonus_coins: number
+          coins: number
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          price_paise: number
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          bonus_coins?: number
+          coins: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          price_paise: number
+          sort_order?: number
+        }
+        Update: {
+          bonus_coins?: number
+          coins?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_paise?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           body: string
@@ -149,6 +183,193 @@ export type Database = {
           },
         ]
       }
+      creator_memberships: {
+        Row: {
+          created_at: string
+          ends_at: string
+          granted_by: string | null
+          id: string
+          payment_id: string | null
+          plan_id: string
+          starts_at: string
+          status: string
+          tier: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          granted_by?: string | null
+          id?: string
+          payment_id?: string | null
+          plan_id: string
+          starts_at: string
+          status?: string
+          tier: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          granted_by?: string | null
+          id?: string
+          payment_id?: string | null
+          plan_id?: string
+          starts_at?: string
+          status?: string
+          tier?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_memberships_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payment_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_memberships_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "membership_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_withdrawals: {
+        Row: {
+          admin_note: string
+          amount_paise: number
+          coins: number
+          created_at: string
+          creator_id: string
+          id: string
+          payout_details: string
+          payout_method: string
+          payout_reference: string | null
+          processed_at: string | null
+          processed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string
+          amount_paise: number
+          coins: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          payout_details: string
+          payout_method: string
+          payout_reference?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+        }
+        Update: {
+          admin_note?: string
+          amount_paise?: number
+          coins?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          payout_details?: string
+          payout_method?: string
+          payout_reference?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_withdrawals_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      earnings: {
+        Row: {
+          amount: number
+          created_at: string
+          creator_id: string
+          gift_transaction_id: string | null
+          id: string
+          note: string
+          period_date: string | null
+          qualified_views: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source: string
+          status: string
+          video_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          creator_id: string
+          gift_transaction_id?: string | null
+          id?: string
+          note?: string
+          period_date?: string | null
+          qualified_views?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source: string
+          status?: string
+          video_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          creator_id?: string
+          gift_transaction_id?: string | null
+          id?: string
+          note?: string
+          period_date?: string | null
+          qualified_views?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          status?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "earnings_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "earnings_gift_transaction_id_fkey"
+            columns: ["gift_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "gift_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "earnings_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
@@ -182,6 +403,115 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      gift_transactions: {
+        Row: {
+          coins: number
+          created_at: string
+          creator_earning: number
+          creator_id: string
+          gift_emoji: string
+          gift_id: string
+          gift_name: string
+          id: string
+          idempotency_key: string
+          sender_id: string
+          video_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          coins: number
+          created_at?: string
+          creator_earning: number
+          creator_id: string
+          gift_emoji: string
+          gift_id: string
+          gift_name: string
+          id?: string
+          idempotency_key: string
+          sender_id: string
+          video_id?: string | null
+        }
+        Update: {
+          coins?: number
+          created_at?: string
+          creator_earning?: number
+          creator_id?: string
+          gift_emoji?: string
+          gift_id?: string
+          gift_name?: string
+          id?: string
+          idempotency_key?: string
+          sender_id?: string
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_transactions_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_transactions_gift_id_fkey"
+            columns: ["gift_id"]
+            isOneToOne: false
+            referencedRelation: "gifts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_transactions_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_transactions_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gifts: {
+        Row: {
+          category: string
+          coin_price: number
+          created_at: string
+          emoji: string
+          id: string
+          is_active: boolean
+          is_animated: boolean
+          name: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          coin_price: number
+          created_at?: string
+          emoji: string
+          id?: string
+          is_active?: boolean
+          is_animated?: boolean
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          category?: string
+          coin_price?: number
+          created_at?: string
+          emoji?: string
+          id?: string
+          is_active?: boolean
+          is_animated?: boolean
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
       }
       hashtags: {
         Row: {
@@ -249,6 +579,46 @@ export type Database = {
           },
         ]
       }
+      membership_plans: {
+        Row: {
+          benefits: string[]
+          bonus_coins: number
+          created_at: string
+          duration_days: number
+          extra_uploads: number
+          id: string
+          is_active: boolean
+          name: string
+          price_paise: number
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          benefits?: string[]
+          bonus_coins?: number
+          created_at?: string
+          duration_days: number
+          extra_uploads?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          price_paise: number
+          tier: string
+        }
+        Update: {
+          benefits?: string[]
+          bonus_coins?: number
+          created_at?: string
+          duration_days?: number
+          extra_uploads?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_paise?: number
+          tier?: string
+        }
+        Relationships: []
+      }
       moderation_actions: {
         Row: {
           action: string
@@ -279,6 +649,98 @@ export type Database = {
           target_type?: string
         }
         Relationships: []
+      }
+      payment_transactions: {
+        Row: {
+          amount_paise: number
+          bonus_coins: number
+          coin_package_id: string | null
+          coins: number
+          created_at: string
+          currency: string
+          duration_days: number | null
+          failure_reason: string | null
+          id: string
+          item_name: string
+          membership_plan_id: string | null
+          paid_at: string | null
+          provider: string
+          provider_order_id: string | null
+          provider_payment_id: string | null
+          purpose: string
+          receipt_number: number
+          refunded_at: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          bonus_coins?: number
+          coin_package_id?: string | null
+          coins?: number
+          created_at?: string
+          currency?: string
+          duration_days?: number | null
+          failure_reason?: string | null
+          id?: string
+          item_name: string
+          membership_plan_id?: string | null
+          paid_at?: string | null
+          provider?: string
+          provider_order_id?: string | null
+          provider_payment_id?: string | null
+          purpose: string
+          receipt_number?: number
+          refunded_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_paise?: number
+          bonus_coins?: number
+          coin_package_id?: string | null
+          coins?: number
+          created_at?: string
+          currency?: string
+          duration_days?: number | null
+          failure_reason?: string | null
+          id?: string
+          item_name?: string
+          membership_plan_id?: string | null
+          paid_at?: string | null
+          provider?: string
+          provider_order_id?: string | null
+          provider_payment_id?: string | null
+          purpose?: string
+          receipt_number?: number
+          refunded_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_coin_package_id_fkey"
+            columns: ["coin_package_id"]
+            isOneToOne: false
+            referencedRelation: "coin_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_transactions_membership_plan_id_fkey"
+            columns: ["membership_plan_id"]
+            isOneToOne: false
+            referencedRelation: "membership_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       post_hashtags: {
         Row: {
@@ -413,6 +875,40 @@ export type Database = {
           },
         ]
       }
+      profile_visits: {
+        Row: {
+          profile_id: string
+          visit_date: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          profile_id: string
+          visit_date?: string
+          visitor_id: string
+        }
+        Update: {
+          profile_id?: string
+          visit_date?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_visits_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_visits_visitor_id_fkey"
+            columns: ["visitor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -429,6 +925,9 @@ export type Database = {
           is_creator: boolean
           is_sample: boolean
           is_verified: boolean
+          membership_tier: string | null
+          membership_until: string | null
+          monetization_status: string
           onboarded: boolean
           status: string
           updated_at: string
@@ -450,6 +949,9 @@ export type Database = {
           is_creator?: boolean
           is_sample?: boolean
           is_verified?: boolean
+          membership_tier?: string | null
+          membership_until?: string | null
+          monetization_status?: string
           onboarded?: boolean
           status?: string
           updated_at?: string
@@ -470,6 +972,9 @@ export type Database = {
           is_creator?: boolean
           is_sample?: boolean
           is_verified?: boolean
+          membership_tier?: string | null
+          membership_until?: string | null
+          monetization_status?: string
           onboarded?: boolean
           status?: string
           updated_at?: string
@@ -681,17 +1186,223 @@ export type Database = {
           },
         ]
       }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          bucket: string
+          category: string
+          created_at: string
+          description: string
+          id: string
+          idempotency_key: string
+          kind: string
+          reference_id: string | null
+          reference_type: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          balance_after: number
+          bucket: string
+          category: string
+          created_at?: string
+          description?: string
+          id?: string
+          idempotency_key: string
+          kind: string
+          reference_id?: string | null
+          reference_type?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          bucket?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          idempotency_key?: string
+          kind?: string
+          reference_id?: string | null
+          reference_type?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          bonus_coins: number
+          coins: number
+          earnings_available: number
+          earnings_locked: number
+          earnings_pending: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bonus_coins?: number
+          coins?: number
+          earnings_available?: number
+          earnings_locked?: number
+          earnings_pending?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bonus_coins?: number
+          coins?: number
+          earnings_available?: number
+          earnings_locked?: number
+          earnings_pending?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      _begin_refund: {
+        Args: { _attempt: string; _payment_id: string }
+        Returns: {
+          amount_paise: number
+          bonus_coins: number
+          coin_package_id: string | null
+          coins: number
+          created_at: string
+          currency: string
+          duration_days: number | null
+          failure_reason: string | null
+          id: string
+          item_name: string
+          membership_plan_id: string | null
+          paid_at: string | null
+          provider: string
+          provider_order_id: string | null
+          provider_payment_id: string | null
+          purpose: string
+          receipt_number: number
+          refunded_at: string | null
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payment_transactions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _calculate_video_earnings: { Args: { _day: string }; Returns: number }
+      _finish_refund: {
+        Args: { _attempt: string; _ok: boolean; _payment_id: string }
+        Returns: undefined
+      }
+      _fulfil_payment: {
+        Args: { _payment_id: string; _provider_payment_id: string }
+        Returns: boolean
+      }
+      _grant_membership: {
+        Args: {
+          _days: number
+          _granted_by: string
+          _payment_id: string
+          _plan_id: string
+          _user: string
+        }
+        Returns: string
+      }
+      _ledger: {
+        Args: {
+          _amount: number
+          _bucket: string
+          _category: string
+          _description: string
+          _key: string
+          _kind: string
+          _ref_id: string
+          _ref_type: string
+          _user: string
+        }
+        Returns: boolean
+      }
+      _mark_payment_failed: {
+        Args: { _payment_id: string; _reason: string }
+        Returns: undefined
+      }
+      _refresh_membership: { Args: { _user: string }; Returns: undefined }
+      admin_adjust_coins: {
+        Args: { _amount: number; _note: string; _user_id: string }
+        Returns: undefined
+      }
+      admin_calculate_video_earnings: {
+        Args: { _days?: number }
+        Returns: number
+      }
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_finance_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_grant_membership: {
+        Args: { _note?: string; _plan_id: string; _user_id: string }
+        Returns: undefined
+      }
+      admin_pending_earnings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          creator_id: string
+          display_name: string
+          gift: number
+          items: number
+          oldest: string
+          pending: number
+          username: string
+          video: number
+        }[]
+      }
+      admin_process_withdrawal: {
+        Args: {
+          _action: string
+          _id: string
+          _note?: string
+          _reference?: string
+        }
+        Returns: undefined
+      }
       admin_resolve_report: {
         Args: { _report_id: string; _status: string }
         Returns: undefined
       }
       admin_review_creator: {
+        Args: { _approve: boolean; _user_id: string }
+        Returns: undefined
+      }
+      admin_review_earnings: {
+        Args: { _approve: boolean; _creator_id: string; _note?: string }
+        Returns: number
+      }
+      admin_review_monetization: {
         Args: { _approve: boolean; _user_id: string }
         Returns: undefined
       }
@@ -724,6 +1435,10 @@ export type Database = {
         Args: { _user_id: string; _verified: boolean }
         Returns: undefined
       }
+      apply_for_monetization: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       complete_onboarding: {
         Args: {
           _avatar_url?: string
@@ -734,6 +1449,22 @@ export type Database = {
           _username: string
         }
         Returns: undefined
+      }
+      creator_studio_stats: { Args: { _days?: number }; Returns: Json }
+      creator_video_report: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          caption: string
+          comments_count: number
+          created_at: string
+          earned: number
+          gifts: number
+          likes_count: number
+          pending: number
+          thumbnail_url: string
+          video_id: string
+          views_count: number
+        }[]
       }
       feed_for_you: {
         Args: { _limit?: number; _offset?: number }
@@ -770,14 +1501,35 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       profile_total_views: { Args: { _user_id: string }; Returns: number }
+      record_profile_visit: {
+        Args: { _profile_id: string }
+        Returns: undefined
+      }
       record_video_view: {
         Args: { _completed: boolean; _video_id: string; _watch_seconds: number }
         Returns: undefined
       }
       request_creator: { Args: { _category: string }; Returns: undefined }
+      request_withdrawal: {
+        Args: { _coins: number; _details: string; _method: string }
+        Returns: string
+      }
       sample_content_enabled: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      send_gift: {
+        Args: {
+          _creator_id: string
+          _gift_id: string
+          _key: string
+          _video_id: string
+        }
+        Returns: Json
+      }
+      setting_number: {
+        Args: { _default: number; _key: string }
+        Returns: number
       }
       trending_hashtags: {
         Args: { _limit?: number }
