@@ -4,6 +4,7 @@ import { BadgeCheck, Check, Eye, Flag, Search, StickyNote, UserPlus, Users, Vide
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { MONEY_SECTIONS, MoneyTab, type MoneySection } from "@/components/admin-money";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState, ListSkeleton, RouteError } from "@/components/page-parts";
 import { Badge } from "@/components/ui/badge";
@@ -29,19 +30,22 @@ import { DEFAULT_BRAND } from "@/lib/brand";
 import { formatCount, timeAgo } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
-type Tab = "overview" | "users" | "content" | "reports" | "settings";
+type Tab = "overview" | "users" | "content" | "reports" | "money" | "settings";
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "users", label: "Users" },
   { id: "content", label: "Content" },
   { id: "reports", label: "Reports" },
+  { id: "money", label: "Money" },
   { id: "settings", label: "Settings" },
 ];
 
 // The page is hidden from non-staff here; every admin read and action is checked again in the database.
 export const Route = createFileRoute("/_authenticated/_app/admin")({
-  validateSearch: (search: Record<string, unknown>): { tab?: Exclude<Tab, "overview"> } => {
+  validateSearch: (search: Record<string, unknown>): { tab?: Exclude<Tab, "overview">; section?: MoneySection } => {
     const tab = search["tab"];
+    const section = MONEY_SECTIONS.find((item) => item.id === search["section"] && item.id !== "overview")?.id;
+    if (tab === "money") return section ? { tab, section } : { tab };
     return tab === "users" || tab === "content" || tab === "reports" || tab === "settings" ? { tab } : {};
   },
   beforeLoad: async ({ context }) => {
@@ -51,7 +55,7 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
   head: () => ({
     meta: [
       { title: `Admin — ${DEFAULT_BRAND}` },
-      { name: "description", content: "Platform overview, members, moderation and settings." },
+      { name: "description", content: "Platform overview, members, moderation, money and settings." },
       { property: "og:title", content: `Admin — ${DEFAULT_BRAND}` },
       { property: "og:description", content: "Platform overview, members, moderation and settings." },
       { property: "og:type", content: "website" },
@@ -65,10 +69,10 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
 
 function Admin() {
   const me = useMe();
-  const { tab } = Route.useSearch();
+  const { tab, section } = Route.useSearch();
   const current: Tab = tab ?? "overview";
   const admin = isAdmin(me);
-  const tabs = TABS.filter((item) => admin || (item.id !== "users" && item.id !== "settings"));
+  const tabs = TABS.filter((item) => admin || (item.id !== "users" && item.id !== "settings" && item.id !== "money"));
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pt-5 pb-8">
@@ -97,6 +101,7 @@ function Admin() {
         {current === "users" && admin ? <UsersTab /> : null}
         {current === "content" ? <ContentTab /> : null}
         {current === "reports" ? <ReportsTab /> : null}
+        {current === "money" && admin ? <MoneyTab section={section ?? "overview"} /> : null}
         {current === "settings" && admin ? <SettingsTab /> : null}
       </div>
     </div>
@@ -130,8 +135,7 @@ function Overview() {
         ))}
       </dl>
       <p className="mt-4 text-xs text-muted-foreground">
-        Sample profiles and sample content are not counted. Revenue, calling and payout figures will appear here once
-        those features are built.
+        Sample profiles and sample content are not counted. Revenue, payouts and earnings are under Money.
       </p>
     </>
   );

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Compass, Home, MessageCircle, Plus, ShieldCheck, User } from "lucide-react";
+import { BarChart3, Compass, Home, MessageCircle, Plus, ShieldCheck, User, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BrandLockup, BrandMark } from "@/components/brand-mark";
@@ -38,6 +38,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="hidden lg:inline">{item.label}</span>
             </Link>
           ))}
+          <Link
+            to="/wallet"
+            className="flex items-center justify-center gap-3 rounded-xl px-3 py-3 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground lg:justify-start"
+            activeProps={{ className: "bg-accent text-foreground font-semibold" }}
+            aria-label="Wallet"
+          >
+            <Wallet className="size-5 shrink-0" />
+            <span className="hidden lg:inline">Wallet</span>
+          </Link>
+          {me.profile.is_creator ? (
+            <Link
+              to="/studio"
+              className="flex items-center justify-center gap-3 rounded-xl px-3 py-3 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground lg:justify-start"
+              activeProps={{ className: "bg-accent text-foreground font-semibold" }}
+              aria-label="Creator Studio"
+            >
+              <BarChart3 className="size-5 shrink-0" />
+              <span className="hidden lg:inline">Creator Studio</span>
+            </Link>
+          ) : null}
           {staff ? (
             <Link
               to="/admin"

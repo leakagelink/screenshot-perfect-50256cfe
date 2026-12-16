@@ -179,7 +179,7 @@ function Settings() {
             <p className="text-sm text-muted-foreground">
               {creatorStatus === "rejected"
                 ? "Your last request wasn't approved. You can apply again."
-                : "Creators get a creator label on their profile and appear in creator discovery. Earnings tools arrive in a later phase."}
+                : "Creators get a creator label on their profile and appear in creator discovery. Approved creators also get Creator Studio, gifts from fans and earnings."}
             </p>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
               <div className="space-y-2">

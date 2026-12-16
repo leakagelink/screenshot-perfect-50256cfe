@@ -1,9 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Bookmark, Flag, Grid3x3, MessageCircle, MoreHorizontal, Settings, ShieldCheck, StickyNote, Video } from "lucide-react";
-import { useState } from "react";
+import {
+  BarChart3,
+  Bookmark,
+  Crown,
+  Flag,
+  Gift,
+  Grid3x3,
+  MessageCircle,
+  MoreHorizontal,
+  Settings,
+  ShieldCheck,
+  StickyNote,
+  Video,
+  Wallet,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { FollowButton } from "@/components/follow-button";
+import { GiftSheet } from "@/components/gift-sheet";
 import { EmptyState, GridSkeleton, ListSkeleton } from "@/components/page-parts";
 import { PostCard } from "@/components/post-card";
 import { ReportDialog } from "@/components/report-dialog";
@@ -19,12 +34,20 @@ import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
 import { VideoGrid } from "@/components/video-grid";
 import { useMe } from "@/hooks/use-me";
 import { isStaff, savedQuery, userPostsQuery, userVideosQuery, type Profile } from "@/lib/api";
+import { isActiveMember, recordProfileVisit, TIER_LABEL } from "@/lib/economy";
 import { formatCount } from "@/lib/rules";
 
 export function ProfileView({ profile, totalViews }: { profile: Profile; totalViews: number }) {
   const me = useMe();
   const isOwn = me.id === profile.id;
   const [reportOpen, setReportOpen] = useState(false);
+  const [giftOpen, setGiftOpen] = useState(false);
+  const canGift = !isOwn && profile.is_creator && !profile.is_sample;
+  const member = isActiveMember(profile);
+
+  useEffect(() => {
+    if (!isOwn) void recordProfileVisit(profile.id);
+  }, [isOwn, profile.id]);
   const videos = useQuery(userVideosQuery(profile.id));
   const posts = useQuery(userPostsQuery(profile.id));
   const saved = useQuery({ ...savedQuery, enabled: isOwn });
@@ -56,6 +79,18 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
                     </Link>
                   </Button>
                 ) : null}
+                {me.profile.is_creator ? (
+                  <Button asChild variant="secondary" size="icon" className="size-8 rounded-full">
+                    <Link to="/studio" aria-label="Creator Studio">
+                      <BarChart3 />
+                    </Link>
+                  </Button>
+                ) : null}
+                <Button asChild variant="secondary" size="icon" className="size-8 rounded-full">
+                  <Link to="/wallet" aria-label="Wallet">
+                    <Wallet />
+                  </Link>
+                </Button>
                 <Button asChild variant="secondary" size="sm" className="rounded-full">
                   <Link to="/settings">
                     <Settings /> Edit profile
@@ -65,6 +100,17 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
             ) : (
               <>
                 <FollowButton profileId={profile.id} className="px-5" />
+                {canGift ? (
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    className="size-8 rounded-full"
+                    aria-label="Send a gift"
+                    onClick={() => setGiftOpen(true)}
+                  >
+                    <Gift />
+                  </Button>
+                ) : null}
                 <Button asChild variant="secondary" size="sm" className="rounded-full">
                   <Link to="/chat">
                     <MessageCircle /> Message
@@ -91,6 +137,11 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
           <h1 className="flex items-center gap-1.5 text-xl font-bold">
             <span className="truncate">{profile.display_name || profile.username}</span>
             {profile.is_verified ? <VerifiedBadge className="size-5" /> : null}
+            {member && profile.membership_tier ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-gradient px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                <Crown className="size-3" /> {TIER_LABEL[profile.membership_tier] ?? "Member"}
+              </span>
+            ) : null}
           </h1>
           <p className="text-sm text-muted-foreground">
             @{profile.username}
@@ -176,6 +227,15 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
       </div>
 
       <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="user" targetId={profile.id} />
+      {canGift ? (
+        <GiftSheet
+          open={giftOpen}
+          onOpenChange={setGiftOpen}
+          creatorId={profile.id}
+          creatorName={profile.display_name || `@${profile.username ?? "creator"}`}
+          videoId={null}
+        />
+      ) : null}
     </div>
   );
 }

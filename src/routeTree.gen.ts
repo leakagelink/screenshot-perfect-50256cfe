@@ -20,9 +20,12 @@ import { Route as AuthenticatedAppChatRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAppCreateRouteImport } from './routes/_authenticated/_app/create'
 import { Route as AuthenticatedAppExploreRouteImport } from './routes/_authenticated/_app/explore'
 import { Route as AuthenticatedAppHomeRouteImport } from './routes/_authenticated/_app/home'
+import { Route as AuthenticatedAppMembershipRouteImport } from './routes/_authenticated/_app/membership'
 import { Route as AuthenticatedAppPostsRouteImport } from './routes/_authenticated/_app/posts'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/_app/profile'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/_app/settings'
+import { Route as AuthenticatedAppStudioRouteImport } from './routes/_authenticated/_app/studio'
+import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/_app/wallet'
 import { Route as AuthenticatedAppTagTagRouteImport } from './routes/_authenticated/_app/tag.$tag'
 import { Route as AuthenticatedAppUUsernameRouteImport } from './routes/_authenticated/_app/u.$username'
 import { Route as AuthenticatedAppVVideoIdRouteImport } from './routes/_authenticated/_app/v.$videoId'
@@ -80,6 +83,12 @@ const AuthenticatedAppHomeRoute = AuthenticatedAppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppMembershipRoute =
+  AuthenticatedAppMembershipRouteImport.update({
+    id: '/membership',
+    path: '/membership',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppPostsRoute = AuthenticatedAppPostsRouteImport.update({
   id: '/posts',
   path: '/posts',
@@ -96,6 +105,16 @@ const AuthenticatedAppSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppStudioRoute = AuthenticatedAppStudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 const AuthenticatedAppTagTagRoute = AuthenticatedAppTagTagRouteImport.update({
   id: '/tag/$tag',
   path: '/tag/$tag',
@@ -124,9 +143,12 @@ export interface FileRoutesByFullPath {
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
   '/home': typeof AuthenticatedAppHomeRoute
+  '/membership': typeof AuthenticatedAppMembershipRoute
   '/posts': typeof AuthenticatedAppPostsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
   '/settings': typeof AuthenticatedAppSettingsRoute
+  '/studio': typeof AuthenticatedAppStudioRoute
+  '/wallet': typeof AuthenticatedAppWalletRoute
   '/tag/$tag': typeof AuthenticatedAppTagTagRoute
   '/u/$username': typeof AuthenticatedAppUUsernameRoute
   '/v/$videoId': typeof AuthenticatedAppVVideoIdRoute
@@ -141,9 +163,12 @@ export interface FileRoutesByTo {
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
   '/home': typeof AuthenticatedAppHomeRoute
+  '/membership': typeof AuthenticatedAppMembershipRoute
   '/posts': typeof AuthenticatedAppPostsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
   '/settings': typeof AuthenticatedAppSettingsRoute
+  '/studio': typeof AuthenticatedAppStudioRoute
+  '/wallet': typeof AuthenticatedAppWalletRoute
   '/tag/$tag': typeof AuthenticatedAppTagTagRoute
   '/u/$username': typeof AuthenticatedAppUUsernameRoute
   '/v/$videoId': typeof AuthenticatedAppVVideoIdRoute
@@ -161,9 +186,12 @@ export interface FileRoutesById {
   '/_authenticated/_app/create': typeof AuthenticatedAppCreateRoute
   '/_authenticated/_app/explore': typeof AuthenticatedAppExploreRoute
   '/_authenticated/_app/home': typeof AuthenticatedAppHomeRoute
+  '/_authenticated/_app/membership': typeof AuthenticatedAppMembershipRoute
   '/_authenticated/_app/posts': typeof AuthenticatedAppPostsRoute
   '/_authenticated/_app/profile': typeof AuthenticatedAppProfileRoute
   '/_authenticated/_app/settings': typeof AuthenticatedAppSettingsRoute
+  '/_authenticated/_app/studio': typeof AuthenticatedAppStudioRoute
+  '/_authenticated/_app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/_app/tag/$tag': typeof AuthenticatedAppTagTagRoute
   '/_authenticated/_app/u/$username': typeof AuthenticatedAppUUsernameRoute
   '/_authenticated/_app/v/$videoId': typeof AuthenticatedAppVVideoIdRoute
@@ -180,9 +208,12 @@ export interface FileRouteTypes {
     | '/create'
     | '/explore'
     | '/home'
+    | '/membership'
     | '/posts'
     | '/profile'
     | '/settings'
+    | '/studio'
+    | '/wallet'
     | '/tag/$tag'
     | '/u/$username'
     | '/v/$videoId'
@@ -197,9 +228,12 @@ export interface FileRouteTypes {
     | '/create'
     | '/explore'
     | '/home'
+    | '/membership'
     | '/posts'
     | '/profile'
     | '/settings'
+    | '/studio'
+    | '/wallet'
     | '/tag/$tag'
     | '/u/$username'
     | '/v/$videoId'
@@ -216,9 +250,12 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/create'
     | '/_authenticated/_app/explore'
     | '/_authenticated/_app/home'
+    | '/_authenticated/_app/membership'
     | '/_authenticated/_app/posts'
     | '/_authenticated/_app/profile'
     | '/_authenticated/_app/settings'
+    | '/_authenticated/_app/studio'
+    | '/_authenticated/_app/wallet'
     | '/_authenticated/_app/tag/$tag'
     | '/_authenticated/_app/u/$username'
     | '/_authenticated/_app/v/$videoId'
@@ -310,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppHomeRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/membership': {
+      id: '/_authenticated/_app/membership'
+      path: '/membership'
+      fullPath: '/membership'
+      preLoaderRoute: typeof AuthenticatedAppMembershipRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/posts': {
       id: '/_authenticated/_app/posts'
       path: '/posts'
@@ -329,6 +373,20 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/studio': {
+      id: '/_authenticated/_app/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof AuthenticatedAppStudioRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/wallet': {
+      id: '/_authenticated/_app/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AuthenticatedAppWalletRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/tag/$tag': {
@@ -361,9 +419,12 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppCreateRoute: typeof AuthenticatedAppCreateRoute
   AuthenticatedAppExploreRoute: typeof AuthenticatedAppExploreRoute
   AuthenticatedAppHomeRoute: typeof AuthenticatedAppHomeRoute
+  AuthenticatedAppMembershipRoute: typeof AuthenticatedAppMembershipRoute
   AuthenticatedAppPostsRoute: typeof AuthenticatedAppPostsRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
+  AuthenticatedAppStudioRoute: typeof AuthenticatedAppStudioRoute
+  AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
   AuthenticatedAppTagTagRoute: typeof AuthenticatedAppTagTagRoute
   AuthenticatedAppUUsernameRoute: typeof AuthenticatedAppUUsernameRoute
   AuthenticatedAppVVideoIdRoute: typeof AuthenticatedAppVVideoIdRoute
@@ -375,9 +436,12 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppCreateRoute: AuthenticatedAppCreateRoute,
   AuthenticatedAppExploreRoute: AuthenticatedAppExploreRoute,
   AuthenticatedAppHomeRoute: AuthenticatedAppHomeRoute,
+  AuthenticatedAppMembershipRoute: AuthenticatedAppMembershipRoute,
   AuthenticatedAppPostsRoute: AuthenticatedAppPostsRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
+  AuthenticatedAppStudioRoute: AuthenticatedAppStudioRoute,
+  AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,
   AuthenticatedAppTagTagRoute: AuthenticatedAppTagTagRoute,
   AuthenticatedAppUUsernameRoute: AuthenticatedAppUUsernameRoute,
   AuthenticatedAppVVideoIdRoute: AuthenticatedAppVVideoIdRoute,

@@ -39,3 +39,9 @@ use the editor.
 - The app name comes from `admin_settings.brand_name` via `useBrand()`; `DEFAULT_BRAND` is only the server-render fallback. Why: the owner renames the app from the admin screen.
 - Colours on top of video use the `on-media`, `scrim` and `stage` tokens. Why: video overlays stay dark in both themes.
 - Phase status and what each later phase waits on is in `roadmap.md`.
+- Every coin or earnings change goes through the `_ledger()` Postgres function with a unique idempotency key; `wallets` balances and `wallet_transactions` are never written directly, and ledger rows cannot be updated or deleted. Why: immutable, race-safe accounting.
+- Purchased/bonus coins and creator earnings are separate wallet buckets; earnings start pending and only admin approval makes them withdrawable. Why: purchased coins must never become withdrawable money.
+- Only trusted server code (service role) may call `_fulfil_payment`, `_begin_refund`, `_finish_refund`, `_mark_payment_failed`; a payment is fulfilled only after the provider confirms it. Why: the browser must never mark a purchase paid.
+- Money amounts are integers: rupees in paise, coins as whole numbers; rates and limits live in `admin_settings` and are never hard-coded. Why: the owner configures prices and revenue share.
+- Checkout buttons stay disabled (`PAYMENTS_READY = false` in wallet/membership routes) until a payment provider is connected. Why: no simulated payments.
+

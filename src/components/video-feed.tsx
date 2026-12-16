@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   Flag,
+  Gift,
   Heart,
   MessageCircle,
   MoreHorizontal,
@@ -20,6 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { CommentsSheet } from "@/components/comments-sheet";
+import { GiftSheet } from "@/components/gift-sheet";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { shareLink, useEngagement } from "@/components/engagement";
 import { useFollow } from "@/components/follow-button";
@@ -133,6 +135,7 @@ function VideoSlide({
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [giftOpen, setGiftOpen] = useState(false);
   const [commentCount, setCommentCount] = useState(video.comments_count);
   const engagement = useEngagement(
     { videoId: video.id },
@@ -140,6 +143,7 @@ function VideoSlide({
   );
   const follow = useFollow(video.author.id);
   const isOwn = video.user_id === me.id;
+  const canGift = !isOwn && video.author.is_creator && !video.is_sample;
 
   // Play only while on screen; when the video leaves, report the watch time once.
   useEffect(() => {
@@ -256,6 +260,7 @@ function VideoSlide({
           <span className="text-xs font-semibold drop-shadow">{formatCount(engagement.likes)}</span>
         </button>
         <ActionButton icon={MessageCircle} label="Comments" count={commentCount} onClick={() => setCommentsOpen(true)} />
+        {canGift ? <ActionButton icon={Gift} label="Send a gift" onClick={() => setGiftOpen(true)} /> : null}
         <ActionButton
           icon={Bookmark}
           label={engagement.saved ? "Remove from saved" : "Save"}
@@ -334,6 +339,15 @@ function VideoSlide({
         onCountChange={(delta) => setCommentCount((count) => Math.max(0, count + delta))}
       />
       <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="video" targetId={video.id} />
+      {canGift ? (
+        <GiftSheet
+          open={giftOpen}
+          onOpenChange={setGiftOpen}
+          creatorId={video.author.id}
+          creatorName={video.author.display_name || `@${video.author.username ?? "creator"}`}
+          videoId={video.id}
+        />
+      ) : null}
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
