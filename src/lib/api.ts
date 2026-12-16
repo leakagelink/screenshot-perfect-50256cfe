@@ -1,0 +1,653 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { DEFAULT_BRAND } from "./brand";
+import { signMedia } from "./media";
+
+// All reads and writes go through the browser client, so row-level security decides what each
+// member may see or change. Privileged changes are database functions (rpc), never client math.
+
+export type Profile = Tables<"profiles">;
+export type Author = Pick<
+  Profile,
+  "id" | "username" | "display_name" | "avatar_url" | "is_verified" | "is_creator"
+>;
+export type FeedVideo = Tables<"videos"> & { author: Author; liked: boolean; saved: boolean };
+export type PostMedia = Pick<Tables<"post_media">, "id" | "url" | "position">;
+export type FeedPost = Tables<"posts"> & {
+  author: Author;
+  media: PostMedia[];
+  liked: boolean;
+  saved: boolean;
+};
+export type CommentRow = Tables<"comments"> & { author: Author };
+export type Report = Tables<"reports"> & { reporter: Author | null };
+export type Target = { videoId: string } | { postId: string };
+export type Me = { id: string; email: string | null; profile: Profile | null; roles: string[] };
+export type FeedTab = "foryou" | "following" | "trending";
+
+const AUTHOR = "id, username, display_name, avatar_url, is_verified, is_creator";
+const VIDEO_SELECT = `*, author:profiles!videos_user_id_fkey(${AUTHOR})`;
+const POST_SELECT = `*, author:profiles!posts_user_id_fkey(${AUTHOR}), media:post_media(id, url, position)`;
+const COMMENT_SELECT = `*, author:profiles!comments_user_id_fkey(${AUTHOR})`;
+
+export const FEED_PAGE = 6;
+export const LIST_PAGE = 12;
+
+function unwrap<T>(result: { data: unknown; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return result.data as T;
+}
+
+function check(result: { error: { message: string } | null }): void {
+  if (result.error) throw new Error(result.error.message);
+}
+
+export async function currentUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+async function requireUserId(): Promise<string> {
+  const id = await currentUserId();
+  if (!id) throw new Error("Please sign in again.");
+  return id;
+}
+
+function targetColumn(target: Target): { column: "video_id" | "post_id"; id: string } {
+  return "videoId" in target
+    ? { column: "video_id", id: target.videoId }
+    : { column: "post_id", id: target.postId };
+}
+
+async function decorate<T extends { id: string }>(
+  rows: T[],
+  column: "video_id" | "post_id",
+): Promise<(T & { liked: boolean; saved: boolean })[]> {
+  const userId = await currentUserId();
+  const ids = rows.map((row) => row.id);
+  let liked = new Set<string | null>();
+  let saved = new Set<string | null>();
+  if (userId && ids.length > 0) {
+    const [likes, bookmarks] = await Promise.all([
+      supabase.from("likes").select("video_id, post_id").eq("user_id", userId).in(column, ids),
+      supabase.from("bookmarks").select("video_id, post_id").eq("user_id", userId).in(column, ids),
+    ]);
+    liked = new Set((likes.data ?? []).map((row) => row[column]));
+    saved = new Set((bookmarks.data ?? []).map((row) => row[column]));
+  }
+  const sorted = rows.map((row) => {
+    const media = (row as { media?: PostMedia[] }).media;
+    return media ? { ...row, media: [...media].sort((a, b) => a.position - b.position) } : row;
+  });
+  return signMedia(
+    sorted.map((row) => ({ ...row, liked: liked.has(row.id), saved: saved.has(row.id) })),
+  );
+}
+
+// ---------- me ----------
+export const meQuery = queryOptions({
+  queryKey: ["me"],
+  queryFn: async (): Promise<Me> => {
+    const { data } = await supabase.auth.getUser();
+    const user = data.user;
+    if (!user) throw new Error("Not signed in");
+    const [profile, roles] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", user.id),
+    ]);
+    return {
+      id: user.id,
+      email: user.email ?? null,
+      profile: await signMedia(unwrap<Profile | null>(profile)),
+      roles: (roles.data ?? []).map((row) => row.role),
+    };
+  },
+  staleTime: 30_000,
+});
+
+export function isStaff(me: Me): boolean {
+  return me.roles.some((role) => role === "moderator" || role === "admin" || role === "super_admin");
+}
+export function isAdmin(me: Me): boolean {
+  return me.roles.some((role) => role === "admin" || role === "super_admin");
+}
+
+// ---------- settings ----------
+export type PublicSettings = { brandName: string; sampleContent: boolean; minAge: number };
+
+export const settingsQuery = queryOptions({
+  queryKey: ["settings"],
+  queryFn: async (): Promise<PublicSettings> => {
+    const rows = unwrap<{ key: string; value: unknown }[]>(
+      await supabase.from("admin_settings").select("key, value").eq("is_public", true),
+    );
+    const byKey = new Map(rows.map((row) => [row.key, row.value]));
+    const brand = byKey.get("brand_name");
+    const minAge = byKey.get("min_age");
+    return {
+      brandName: typeof brand === "string" && brand.trim() ? brand : DEFAULT_BRAND,
+      sampleContent: byKey.get("sample_content_enabled") === true,
+      minAge: typeof minAge === "number" ? minAge : 13,
+    };
+  },
+  staleTime: 60_000,
+});
+
+// ---------- video feeds ----------
+export async function fetchFeed(tab: FeedTab, page: number): Promise<FeedVideo[]> {
+  const from = page * FEED_PAGE;
+  if (tab === "foryou") {
+    const rows = unwrap<Tables<"videos">[]>(
+      await supabase.rpc("feed_for_you", { _limit: FEED_PAGE, _offset: from }).select(VIDEO_SELECT),
+    );
+    return decorate(rows as FeedVideo[], "video_id");
+  }
+  let query = supabase.from("videos").select(VIDEO_SELECT).eq("status", "published");
+  if (tab === "following") {
+    const ids = await fetchFollowingIds();
+    if (ids.length === 0) return [];
+    query = query.in("user_id", ids).order("created_at", { ascending: false }).order("id");
+  } else {
+    query = query
+      .order("views_count", { ascending: false })
+      .order("likes_count", { ascending: false })
+      .order("id");
+  }
+  const rows = unwrap<FeedVideo[]>(await query.range(from, from + FEED_PAGE - 1));
+  return decorate(rows, "video_id");
+}
+
+export const videoQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["video", id],
+    queryFn: async (): Promise<FeedVideo | null> => {
+      const row = unwrap<FeedVideo | null>(
+        await supabase.from("videos").select(VIDEO_SELECT).eq("id", id).maybeSingle(),
+      );
+      if (!row) return null;
+      const [video] = await decorate([row], "video_id");
+      return video ?? null;
+    },
+  });
+
+export const trendingVideosQuery = queryOptions({
+  queryKey: ["videos", "trending-grid"],
+  queryFn: async () => {
+    const rows = unwrap<FeedVideo[]>(
+      await supabase
+        .from("videos")
+        .select(VIDEO_SELECT)
+        .eq("status", "published")
+        .order("views_count", { ascending: false })
+        .order("likes_count", { ascending: false })
+        .order("id")
+        .limit(9),
+    );
+    return decorate(rows, "video_id");
+  },
+});
+
+export const userVideosQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["videos", "by-user", userId],
+    queryFn: async () => {
+      const rows = unwrap<FeedVideo[]>(
+        await supabase
+          .from("videos")
+          .select(VIDEO_SELECT)
+          .eq("user_id", userId)
+          .eq("status", "published")
+          .order("created_at", { ascending: false })
+          .limit(60),
+      );
+      return decorate(rows, "video_id");
+    },
+  });
+
+// ---------- posts ----------
+export async function fetchPosts(page: number, sort: "new" | "popular" = "new"): Promise<FeedPost[]> {
+  const from = page * LIST_PAGE;
+  let query = supabase.from("posts").select(POST_SELECT).eq("status", "published");
+  query =
+    sort === "popular"
+      ? query.order("likes_count", { ascending: false }).order("id")
+      : query.order("created_at", { ascending: false }).order("id");
+  const rows = unwrap<FeedPost[]>(await query.range(from, from + LIST_PAGE - 1));
+  return decorate(rows, "post_id");
+}
+
+export const popularPostsQuery = queryOptions({
+  queryKey: ["posts", "popular-preview"],
+  queryFn: async () => (await fetchPosts(0, "popular")).slice(0, 3),
+});
+
+export const userPostsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["posts", "by-user", userId],
+    queryFn: async () => {
+      const rows = unwrap<FeedPost[]>(
+        await supabase
+          .from("posts")
+          .select(POST_SELECT)
+          .eq("user_id", userId)
+          .eq("status", "published")
+          .order("created_at", { ascending: false })
+          .limit(40),
+      );
+      return decorate(rows, "post_id");
+    },
+  });
+
+export const savedQuery = queryOptions({
+  queryKey: ["saved"],
+  queryFn: async (): Promise<{ videos: FeedVideo[]; posts: FeedPost[] }> => {
+    const userId = await requireUserId();
+    const rows = unwrap<{ video_id: string | null; post_id: string | null }[]>(
+      await supabase
+        .from("bookmarks")
+        .select("video_id, post_id")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(60),
+    );
+    const videoIds = rows.flatMap((row) => (row.video_id ? [row.video_id] : []));
+    const postIds = rows.flatMap((row) => (row.post_id ? [row.post_id] : []));
+    const [videos, posts] = await Promise.all([
+      videoIds.length
+        ? supabase.from("videos").select(VIDEO_SELECT).in("id", videoIds).eq("status", "published")
+        : null,
+      postIds.length
+        ? supabase.from("posts").select(POST_SELECT).in("id", postIds).eq("status", "published")
+        : null,
+    ]);
+    return {
+      videos: await decorate(videos ? unwrap<FeedVideo[]>(videos) : [], "video_id"),
+      posts: await decorate(posts ? unwrap<FeedPost[]>(posts) : [], "post_id"),
+    };
+  },
+});
+
+// ---------- hashtags ----------
+export const trendingHashtagsQuery = queryOptions({
+  queryKey: ["hashtags", "trending"],
+  queryFn: async () =>
+    unwrap<{ tag: string; uses: number }[]>(await supabase.rpc("trending_hashtags", { _limit: 12 })),
+});
+
+export const hashtagQuery = (tag: string) =>
+  queryOptions({
+    queryKey: ["hashtag", tag],
+    queryFn: async (): Promise<{ videos: FeedVideo[]; posts: FeedPost[] }> => {
+      const hashtag = unwrap<{ id: string } | null>(
+        await supabase.from("hashtags").select("id").eq("tag", tag.toLowerCase()).maybeSingle(),
+      );
+      if (!hashtag) return { videos: [], posts: [] };
+      const [videoLinks, postLinks] = await Promise.all([
+        supabase.from("video_hashtags").select("video_id").eq("hashtag_id", hashtag.id).limit(60),
+        supabase.from("post_hashtags").select("post_id").eq("hashtag_id", hashtag.id).limit(40),
+      ]);
+      const videoIds = (videoLinks.data ?? []).map((row) => row.video_id);
+      const postIds = (postLinks.data ?? []).map((row) => row.post_id);
+      const [videos, posts] = await Promise.all([
+        videoIds.length
+          ? supabase
+              .from("videos")
+              .select(VIDEO_SELECT)
+              .in("id", videoIds)
+              .eq("status", "published")
+              .order("created_at", { ascending: false })
+          : null,
+        postIds.length
+          ? supabase
+              .from("posts")
+              .select(POST_SELECT)
+              .in("id", postIds)
+              .eq("status", "published")
+              .order("created_at", { ascending: false })
+          : null,
+      ]);
+      return {
+        videos: await decorate(videos ? unwrap<FeedVideo[]>(videos) : [], "video_id"),
+        posts: await decorate(posts ? unwrap<FeedPost[]>(posts) : [], "post_id"),
+      };
+    },
+  });
+
+// ---------- profiles and follows ----------
+export const profileQuery = (username: string) =>
+  queryOptions({
+    queryKey: ["profile", username.toLowerCase()],
+    queryFn: async (): Promise<{ profile: Profile; totalViews: number } | null> => {
+      const profile = unwrap<Profile | null>(
+        await supabase.from("profiles").select("*").eq("username", username.toLowerCase()).maybeSingle(),
+      );
+      if (!profile) return null;
+      const views = await supabase.rpc("profile_total_views", { _user_id: profile.id });
+      return { profile: await signMedia(profile), totalViews: Number(views.data ?? 0) };
+    },
+  });
+
+export const creatorsQuery = (sort: "popular" | "new") =>
+  queryOptions({
+    queryKey: ["creators", sort],
+    queryFn: async () => {
+      const query = supabase.from("profiles").select("*").eq("onboarded", true).eq("status", "active");
+      const rows = unwrap<Profile[]>(
+        await (sort === "popular"
+          ? query.eq("is_creator", true).order("followers_count", { ascending: false }).order("id")
+          : query.order("created_at", { ascending: false })
+        ).limit(8),
+      );
+      return signMedia(rows);
+    },
+  });
+
+async function fetchFollowingIds(): Promise<string[]> {
+  const userId = await currentUserId();
+  if (!userId) return [];
+  const rows = unwrap<{ following_id: string }[]>(
+    await supabase.from("follows").select("following_id").eq("follower_id", userId).limit(1000),
+  );
+  return rows.map((row) => row.following_id);
+}
+
+export const followingQuery = queryOptions({
+  queryKey: ["following"],
+  queryFn: fetchFollowingIds,
+  staleTime: 30_000,
+});
+
+export async function setFollow(profileId: string, follow: boolean): Promise<void> {
+  const userId = await requireUserId();
+  check(
+    follow
+      ? await supabase.from("follows").insert({ follower_id: userId, following_id: profileId })
+      : await supabase.from("follows").delete().eq("follower_id", userId).eq("following_id", profileId),
+  );
+}
+
+// ---------- search ----------
+export const searchQuery = (term: string) =>
+  queryOptions({
+    queryKey: ["search", term],
+    queryFn: async (): Promise<{ people: Profile[]; videos: FeedVideo[]; tags: string[] }> => {
+      const clean = term.replace(/[%_,()\\#@"']/g, " ").trim();
+      if (!clean) return { people: [], videos: [], tags: [] };
+      const [people, videos, tags] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("*")
+          .eq("onboarded", true)
+          .or(`username.ilike.%${clean}%,display_name.ilike.%${clean}%`)
+          .order("followers_count", { ascending: false })
+          .limit(8),
+        supabase
+          .from("videos")
+          .select(VIDEO_SELECT)
+          .eq("status", "published")
+          .ilike("caption", `%${clean}%`)
+          .order("views_count", { ascending: false })
+          .limit(12),
+        supabase.from("hashtags").select("tag").ilike("tag", `%${clean.replace(/\s+/g, "")}%`).limit(8),
+      ]);
+      return {
+        people: await signMedia(unwrap<Profile[]>(people)),
+        videos: await decorate(unwrap<FeedVideo[]>(videos), "video_id"),
+        tags: unwrap<{ tag: string }[]>(tags).map((row) => row.tag),
+      };
+    },
+  });
+
+// ---------- likes, saves, comments ----------
+export async function setLike(target: Target, on: boolean): Promise<void> {
+  const userId = await requireUserId();
+  const { column, id } = targetColumn(target);
+  check(
+    on
+      ? await supabase
+          .from("likes")
+          .insert(column === "video_id" ? { user_id: userId, video_id: id } : { user_id: userId, post_id: id })
+      : await supabase.from("likes").delete().eq("user_id", userId).eq(column, id),
+  );
+}
+
+export async function setSaved(target: Target, on: boolean): Promise<void> {
+  const userId = await requireUserId();
+  const { column, id } = targetColumn(target);
+  check(
+    on
+      ? await supabase
+          .from("bookmarks")
+          .insert(column === "video_id" ? { user_id: userId, video_id: id } : { user_id: userId, post_id: id })
+      : await supabase.from("bookmarks").delete().eq("user_id", userId).eq(column, id),
+  );
+}
+
+export const commentsQuery = (target: Target) => {
+  const { column, id } = targetColumn(target);
+  return queryOptions({
+    queryKey: ["comments", column, id],
+    queryFn: async () =>
+      signMedia(
+        unwrap<CommentRow[]>(
+          await supabase
+            .from("comments")
+            .select(COMMENT_SELECT)
+            .eq(column, id)
+            .eq("status", "visible")
+            .order("created_at", { ascending: true })
+            .limit(300),
+        ),
+      ),
+  });
+};
+
+export async function addComment(target: Target, body: string, parentId: string | null): Promise<void> {
+  const userId = await requireUserId();
+  const { column, id } = targetColumn(target);
+  const base = { user_id: userId, body: body.trim(), parent_id: parentId };
+  check(
+    await supabase
+      .from("comments")
+      .insert(column === "video_id" ? { ...base, video_id: id } : { ...base, post_id: id }),
+  );
+}
+
+export async function deleteComment(id: string): Promise<void> {
+  check(await supabase.from("comments").delete().eq("id", id));
+}
+
+export async function reportContent(
+  targetType: "video" | "post" | "comment" | "user",
+  targetId: string,
+  reason: string,
+  details: string,
+): Promise<void> {
+  const userId = await requireUserId();
+  check(
+    await supabase.from("reports").insert({
+      reporter_id: userId,
+      target_type: targetType,
+      target_id: targetId,
+      reason,
+      details: details.trim().slice(0, 1000),
+    }),
+  );
+}
+
+export async function recordView(videoId: string, seconds: number, completed: boolean): Promise<void> {
+  await supabase.rpc("record_video_view", {
+    _video_id: videoId,
+    _watch_seconds: Math.round(seconds * 10) / 10,
+    _completed: completed,
+  });
+}
+
+// ---------- creating and removing content ----------
+export async function createVideo(input: {
+  videoUrl: string;
+  thumbnailUrl: string | null;
+  caption: string;
+  musicTitle: string;
+  duration: number | null;
+}): Promise<string> {
+  const userId = await requireUserId();
+  const row = unwrap<{ id: string }>(
+    await supabase
+      .from("videos")
+      .insert({
+        user_id: userId,
+        video_url: input.videoUrl,
+        thumbnail_url: input.thumbnailUrl,
+        caption: input.caption.trim(),
+        music_title: input.musicTitle.trim() || null,
+        duration_seconds: input.duration,
+      })
+      .select("id")
+      .single(),
+  );
+  return row.id;
+}
+
+export async function createPost(kind: "text" | "photo", body: string, imageUrls: string[]): Promise<void> {
+  const userId = await requireUserId();
+  const post = unwrap<{ id: string }>(
+    await supabase.from("posts").insert({ user_id: userId, kind, body: body.trim() }).select("id").single(),
+  );
+  if (imageUrls.length > 0) {
+    const media = await supabase
+      .from("post_media")
+      .insert(imageUrls.map((url, position) => ({ post_id: post.id, url, position })));
+    if (media.error) {
+      await supabase.from("posts").delete().eq("id", post.id);
+      throw new Error(media.error.message);
+    }
+  }
+}
+
+export async function deleteVideo(id: string): Promise<void> {
+  check(await supabase.from("videos").delete().eq("id", id));
+}
+export async function deletePost(id: string): Promise<void> {
+  check(await supabase.from("posts").delete().eq("id", id));
+}
+
+// ---------- profile ----------
+export async function completeOnboarding(input: {
+  username: string;
+  displayName: string;
+  bio: string;
+  interests: string[];
+  dateOfBirth: string;
+  avatarUrl: string | null;
+}): Promise<void> {
+  check(
+    await supabase.rpc("complete_onboarding", {
+      _username: input.username,
+      _display_name: input.displayName,
+      _bio: input.bio,
+      _interests: input.interests,
+      _date_of_birth: input.dateOfBirth,
+      ...(input.avatarUrl ? { _avatar_url: input.avatarUrl } : {}),
+    }),
+  );
+}
+
+export async function updateProfile(input: {
+  display_name: string;
+  bio: string;
+  interests: string[];
+  avatar_url?: string;
+  cover_url?: string;
+}): Promise<void> {
+  const userId = await requireUserId();
+  check(await supabase.from("profiles").update(input).eq("id", userId));
+}
+
+export async function requestCreator(category: string): Promise<void> {
+  check(await supabase.rpc("request_creator", { _category: category }));
+}
+
+// ---------- admin ----------
+export type AdminStats = {
+  users: number;
+  creators: number;
+  new_users_7d: number;
+  active_viewers_today: number;
+  videos: number;
+  posts: number;
+  views: number;
+  open_reports: number;
+  pending_creators: number;
+};
+
+export const adminStatsQuery = queryOptions({
+  queryKey: ["admin", "stats"],
+  queryFn: async () => unwrap<AdminStats>(await supabase.rpc("admin_dashboard_stats")),
+});
+
+export const adminUsersQuery = (term: string, page: number) =>
+  queryOptions({
+    queryKey: ["admin", "users", term, page],
+    queryFn: async () => {
+      const clean = term.replace(/[%_,()\\#@"']/g, " ").trim();
+      let query = supabase.from("profiles").select("*").eq("is_sample", false);
+      if (clean) query = query.or(`username.ilike.%${clean}%,display_name.ilike.%${clean}%`);
+      const rows = unwrap<Profile[]>(
+        await query
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(page * 20, page * 20 + 19),
+      );
+      return signMedia(rows);
+    },
+  });
+
+export const adminContentQuery = queryOptions({
+  queryKey: ["admin", "content"],
+  queryFn: async () => {
+    const [videos, posts] = await Promise.all([
+      supabase.from("videos").select(VIDEO_SELECT).order("created_at", { ascending: false }).limit(30),
+      supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(30),
+    ]);
+    return signMedia({ videos: unwrap<FeedVideo[]>(videos), posts: unwrap<FeedPost[]>(posts) });
+  },
+});
+
+export const adminReportsQuery = queryOptions({
+  queryKey: ["admin", "reports"],
+  queryFn: async () =>
+    signMedia(
+      unwrap<Report[]>(
+        await supabase
+          .from("reports")
+          .select(`*, reporter:profiles!reports_reporter_id_fkey(${AUTHOR})`)
+          .order("status", { ascending: true })
+          .order("created_at", { ascending: false })
+          .limit(100),
+      ),
+    ),
+});
+
+export const adminActions = {
+  setUserStatus: async (userId: string, status: "active" | "suspended" | "banned") =>
+    check(await supabase.rpc("admin_set_user_status", { _user_id: userId, _status: status })),
+  setVerified: async (userId: string, verified: boolean) =>
+    check(await supabase.rpc("admin_set_verified", { _user_id: userId, _verified: verified })),
+  reviewCreator: async (userId: string, approve: boolean) =>
+    check(await supabase.rpc("admin_review_creator", { _user_id: userId, _approve: approve })),
+  setContentRemoved: async (type: "video" | "post" | "comment", id: string, removed: boolean) =>
+    check(
+      await supabase.rpc("admin_set_content_status", {
+        _target_type: type,
+        _target_id: id,
+        _removed: removed,
+      }),
+    ),
+  resolveReport: async (id: string, status: "resolved" | "dismissed" | "open") =>
+    check(await supabase.rpc("admin_resolve_report", { _report_id: id, _status: status })),
+  setSetting: async (key: string, value: string | number | boolean) =>
+    check(await supabase.rpc("admin_set_setting", { _key: key, _value: value })),
+};

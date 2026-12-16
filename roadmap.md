@@ -1,0 +1,16 @@
+# Roadmap
+
+Source brief: the "Master prompt – complete creator economy platform" (25 sections), built in the five phases it defines.
+
+## Phase 1 – Core foundation (built)
+Sign-up/sign-in (email, Google), password reset, onboarding with age check, profiles, bottom navigation,
+vertical video feed (For You / Following / Trending), Explore and search, posts (text, photos), likes, comments
+and replies, saves, follows, hashtags, reporting, basic admin (overview, members, content, reports, settings).
+
+## Open
+- Phone/OTP sign-in — waits on an SMS provider the owner chooses.
+- Video hosting on Cloudflare Stream or Mux (adaptive streaming) — waits on the owner's account/keys; videos are stored in Lovable Cloud storage until then.
+- Phase 2 – Creator economy: Creator Studio, wallet ledger, coin recharge, memberships, video earnings, gifts, withdrawals. Needs a payments decision (brief names Razorpay) before building.
+- Phase 3 – Calling: LiveKit audio/video calls, server-side per-minute billing (9 coins audio, 60 coins video by default), call history, calling packages. Waits on LiveKit keys.
+- Phase 4 – Social engagement: chat/messaging, notifications, missions, streaks, leaderboards, collaboration marketplace, duet/remix, polls, Q&A, AMA.
+- Phase 5 – Production hardening: security audit, video streaming optimisation, payment verification, fraud detection, push notifications (Firebase).

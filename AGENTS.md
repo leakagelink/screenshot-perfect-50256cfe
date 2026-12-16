@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All signed-in screens live under `src/routes/_authenticated/_app/` (shell with navigation); only `/`, `/auth` and `/reset-password` are public. Why: every table policy is `TO authenticated`, so nothing renders for signed-out visitors.
+- Data access goes through `src/lib/api.ts` with the browser client so RLS decides access; privileged changes (admin actions, onboarding, view counting, counters) are Postgres functions or triggers, never client-side math. Why: members must not be able to edit counts, roles, status or settings.
+- Tables use column-level INSERT/UPDATE grants; add a new user-writable column to the grant in the same migration. Why: without it the write fails with "permission denied".
+- Uploaded media sits in the private `media` bucket; rows store `storage:media/<path>` and every query result passes through `signMedia()` before rendering. Why: the workspace blocks public buckets.
+- Sample rows carry `is_sample = true` and are hidden when the `sample_content_enabled` setting is off; never count them in admin totals. Why: demo data must stay separable from real data.
+- The app name comes from `admin_settings.brand_name` via `useBrand()`; `DEFAULT_BRAND` is only the server-render fallback. Why: the owner renames the app from the admin screen.
+- Colours on top of video use the `on-media`, `scrim` and `stage` tokens. Why: video overlays stay dark in both themes.
+- Phase status and what each later phase waits on is in `roadmap.md`.
