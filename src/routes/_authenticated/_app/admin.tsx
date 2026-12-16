@@ -204,7 +204,7 @@ function UsersTab() {
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {user.username ? `@${user.username}` : "No username"} · joined {timeAgo(user.created_at)} ago ·{" "}
-                    {formatCount(user.followers_count)} followers
+                    {formatCount(user.followers_count)} {user.followers_count === 1 ? "follower" : "followers"}
                   </p>
                 </div>
               </div>

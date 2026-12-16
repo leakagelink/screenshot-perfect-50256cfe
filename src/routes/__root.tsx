@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { ThemeProvider } from "@/components/theme";
+import { ThemeProvider, useTheme } from "@/components/theme";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND_TAGLINE, DEFAULT_BRAND } from "../lib/brand";
@@ -125,6 +125,11 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ThemedToaster() {
+  const { theme } = useTheme();
+  return <Toaster position="bottom-center" theme={theme} offset={84} mobileOffset={84} />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
@@ -144,7 +149,7 @@ function RootComponent() {
       <ThemeProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
-        <Toaster position="top-center" />
+        <ThemedToaster />
       </ThemeProvider>
     </QueryClientProvider>
   );

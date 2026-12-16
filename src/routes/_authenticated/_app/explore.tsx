@@ -63,7 +63,7 @@ function PersonRow({ person }: { person: Profile }) {
           {person.is_verified ? <VerifiedBadge /> : null}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          @{person.username} · {formatCount(person.followers_count)} followers
+          @{person.username} · {formatCount(person.followers_count)} {person.followers_count === 1 ? "follower" : "followers"}
           {person.is_sample ? " · Sample" : ""}
         </p>
       </Link>
