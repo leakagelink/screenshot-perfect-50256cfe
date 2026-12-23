@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useMe } from "@/hooks/use-me";
 import { DEFAULT_BRAND } from "@/lib/brand";
+import { formatDuration } from "@/lib/call-rules";
+import { callStatsQuery } from "@/lib/calls";
 import {
   applyForMonetization,
   economySettingsQuery,
@@ -168,7 +170,7 @@ function StudioDashboard() {
                 <li key={key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-2.5">
                   <span className="truncate text-muted-foreground">
                     {label}
-                    {key === "audio_call" || key === "video_call" || key === "collaboration" ? " (coming soon)" : ""}
+                    {key === "collaboration" ? " (coming soon)" : ""}
                   </span>
                   <span className="font-semibold">{formatCoins(stats.data.by_source[key] ?? 0)}</span>
                 </li>
@@ -178,10 +180,34 @@ function StudioDashboard() {
         </>
       ) : null}
 
+      <CallEarnings />
       <Monetization />
       <Withdrawals coinValue={coinValue} minCoins={settings.data?.minWithdrawalCoins ?? 0} available={wallet.data?.earnings_available ?? 0} />
       <VideoReport />
     </Page>
+  );
+}
+
+function CallEarnings() {
+  const { data } = useQuery(callStatsQuery);
+  if (!data) return null;
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-bold">Call earnings</h2>
+      <p className="text-sm text-muted-foreground">
+        From completed calls, in earned coins. <Link to="/calls" className="font-medium text-primary underline-offset-4 hover:underline">Call settings and history</Link>
+      </p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat icon={Coins} label="Audio call earnings" value={formatCoins(data.audio_earned)} />
+        <Stat icon={Coins} label="Video call earnings" value={formatCoins(data.video_earned)} />
+        <Stat icon={Clock} label="Total call minutes" value={formatCoins(data.total_minutes)} />
+        <Stat icon={BadgeCheck} label="Completed calls" value={formatCoins(data.completed_calls)} />
+        <Stat icon={Clock} label="Average duration" value={formatDuration(data.avg_seconds)} />
+        <Stat icon={Coins} label="Coins callers paid" value={formatCoins(data.coins_charged)} />
+        <Stat icon={Coins} label="Platform commission" value={formatCoins(data.commission)} />
+        <Stat icon={TrendingUp} label="Your net earnings" value={formatCoins(data.audio_earned + data.video_earned)} />
+      </dl>
+    </section>
   );
 }
 

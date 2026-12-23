@@ -5,9 +5,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { closeRoom, livekitConfig, participantToken, roomIdentities } from "./livekit.server";
 
-// The calling tables are not in the generated database types until the Phase 3 database change
-// is applied, so these calls go through an untyped view of the same clients.
-type Loose = SupabaseClient;
+import type { Database } from "@/integrations/supabase/types";
+
+type Loose = SupabaseClient<Database>;
 
 export type CallState = {
   id: string;
@@ -56,7 +56,7 @@ export const getCallToken = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const config = livekitConfig();
     if (!config) return { ok: false as const, error: "Calling is not set up yet." };
-    const call = await loadCall(context.supabase as unknown as Loose, data.callId, context.userId);
+    const call = await loadCall(context.supabase, data.callId, context.userId);
     if (!call) return { ok: false as const, error: "Call not found." };
     if (call.status !== "accepted" && call.status !== "active") {
       return { ok: false as const, error: "This call is not in progress." };
@@ -78,7 +78,7 @@ export const syncCall = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(input)
   .handler(async ({ data, context }): Promise<{ ok: true; call: CallState } | { ok: false; error: string }> => {
-    const call = await loadCall(context.supabase as unknown as Loose, data.callId, context.userId);
+    const call = await loadCall(context.supabase, data.callId, context.userId);
     if (!call) return { ok: false, error: "Call not found." };
     const config = livekitConfig();
     let callerPresent = false;
@@ -91,7 +91,7 @@ export const syncCall = createServerFn({ method: "POST" })
       creatorPresent = identities.includes(call.creator_id);
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const result = await (supabaseAdmin as unknown as Loose).rpc("_call_sync", {
+    const result = await supabaseAdmin.rpc("_call_sync", {
       _id: call.id,
       _caller_present: callerPresent,
       _creator_present: creatorPresent,
@@ -100,7 +100,7 @@ export const syncCall = createServerFn({ method: "POST" })
       console.error("syncCall", result.error.message);
       return { ok: false, error: "We couldn't update this call." };
     }
-    const state = result.data as CallState;
+    const state = result.data as unknown as CallState;
     if (config && LIVE.includes(call.status) && !LIVE.includes(state.status)) await closeRoom(config, call.room_name);
     return { ok: true, call: { ...state, caller_balance: context.userId === state.caller_id ? state.caller_balance : null } };
   });
@@ -110,9 +110,9 @@ export const hangUpCall = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(input)
   .handler(async ({ data, context }) => {
-    const call = await loadCall(context.supabase as unknown as Loose, data.callId, context.userId);
+    const call = await loadCall(context.supabase, data.callId, context.userId);
     if (!call) return { ok: false as const, error: "Call not found." };
-    const result = await (context.supabase as unknown as Loose).rpc("end_call", { _id: call.id });
+    const result = await context.supabase.rpc("end_call", { _id: call.id });
     if (result.error) return { ok: false as const, error: result.error.message };
     const config = livekitConfig();
     if (config && call.status !== "ringing") await closeRoom(config, call.room_name);

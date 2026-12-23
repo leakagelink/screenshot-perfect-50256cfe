@@ -114,7 +114,6 @@ function FinanceOverview() {
     { label: "Total revenue", value: formatInr(data.revenue_paise), icon: IndianRupee },
     { label: "Coin recharge revenue", value: formatInr(data.recharge_revenue_paise), icon: Coins },
     { label: "Membership revenue", value: formatInr(data.membership_revenue_paise), icon: Crown },
-    { label: "Calling revenue", value: "Coming in Phase 3", icon: IndianRupee },
     { label: "Refunded", value: formatInr(data.refunded_paise), icon: IndianRupee },
     { label: "Failed payments", value: formatCoins(data.failed_payments), icon: X },
     { label: "Active members", value: formatCoins(data.active_members), icon: Crown },

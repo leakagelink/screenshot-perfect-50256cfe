@@ -460,7 +460,7 @@ export async function deleteComment(id: string): Promise<void> {
 }
 
 export async function reportContent(
-  targetType: "video" | "post" | "comment" | "user",
+  targetType: "video" | "post" | "comment" | "user" | "call",
   targetId: string,
   reason: string,
   details: string,

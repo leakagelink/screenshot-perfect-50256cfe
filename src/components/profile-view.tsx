@@ -9,6 +9,7 @@ import {
   Grid3x3,
   MessageCircle,
   MoreHorizontal,
+  Phone,
   Settings,
   ShieldCheck,
   StickyNote,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { CallButtons } from "@/components/call-buttons";
 import { FollowButton } from "@/components/follow-button";
 import { GiftSheet } from "@/components/gift-sheet";
 import { EmptyState, GridSkeleton, ListSkeleton } from "@/components/page-parts";
@@ -87,6 +89,11 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
                   </Button>
                 ) : null}
                 <Button asChild variant="secondary" size="icon" className="size-8 rounded-full">
+                  <Link to="/calls" aria-label="Calls">
+                    <Phone />
+                  </Link>
+                </Button>
+                <Button asChild variant="secondary" size="icon" className="size-8 rounded-full">
                   <Link to="/wallet" aria-label="Wallet">
                     <Wallet />
                   </Link>
@@ -110,6 +117,9 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
                   >
                     <Gift />
                   </Button>
+                ) : null}
+                {canGift ? (
+                  <CallButtons creatorId={profile.id} creatorName={profile.display_name || `@${profile.username ?? "creator"}`} />
                 ) : null}
                 <Button asChild variant="secondary" size="sm" className="rounded-full">
                   <Link to="/chat">

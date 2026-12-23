@@ -36,6 +36,20 @@
       "when": 1797431166073,
       "tag": "0004_daily_video_earnings_job",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798050319446,
+      "tag": "0005_phase2_financial_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798050348222,
+      "tag": "0006_phase3_calling",
+      "breakpoints": true
     }
   ]
 }

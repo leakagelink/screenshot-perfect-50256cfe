@@ -25,7 +25,7 @@ export function ReportDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  targetType: "video" | "post" | "comment" | "user";
+  targetType: "video" | "post" | "comment" | "user" | "call";
   targetId: string;
 }) {
   const [reason, setReason] = useState<string>(REPORT_REASONS[0]);

@@ -86,6 +86,218 @@ export type Database = {
           },
         ]
       }
+      call_blocks: {
+        Row: {
+          blocked_id: string
+          created_at: string
+          creator_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          created_at?: string
+          creator_id: string
+        }
+        Update: {
+          blocked_id?: string
+          created_at?: string
+          creator_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_blocks_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      call_sessions: {
+        Row: {
+          answered_at: string | null
+          billed_minutes: number
+          caller_id: string
+          coins_charged: number
+          connected_at: string | null
+          created_at: string
+          creator_earned: number
+          creator_id: string
+          creator_share_pct: number
+          end_reason: string | null
+          ended_at: string | null
+          ended_by: string | null
+          id: string
+          kind: string
+          last_seen_at: string | null
+          rate_per_minute: number
+          refunded: boolean
+          room_name: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          billed_minutes?: number
+          caller_id: string
+          coins_charged?: number
+          connected_at?: string | null
+          created_at?: string
+          creator_earned?: number
+          creator_id: string
+          creator_share_pct: number
+          end_reason?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          kind: string
+          last_seen_at?: string | null
+          rate_per_minute: number
+          refunded?: boolean
+          room_name: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          billed_minutes?: number
+          caller_id?: string
+          coins_charged?: number
+          connected_at?: string | null
+          created_at?: string
+          creator_earned?: number
+          creator_id?: string
+          creator_share_pct?: number
+          end_reason?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          kind?: string
+          last_seen_at?: string | null
+          rate_per_minute?: number
+          refunded?: boolean
+          room_name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_sessions_caller_id_fkey"
+            columns: ["caller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_sessions_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      call_transactions: {
+        Row: {
+          call_id: string
+          coins: number
+          created_at: string
+          creator_earning: number
+          creator_id: string
+          from_bonus: number
+          from_coins: number
+          id: string
+          kind: string
+          minute_no: number
+          payer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_id: string
+          coins: number
+          created_at?: string
+          creator_earning: number
+          creator_id: string
+          from_bonus: number
+          from_coins: number
+          id?: string
+          kind?: string
+          minute_no: number
+          payer_id: string
+        }
+        Update: {
+          call_id?: string
+          coins?: number
+          created_at?: string
+          creator_earning?: number
+          creator_id?: string
+          from_bonus?: number
+          from_coins?: number
+          id?: string
+          kind?: string
+          minute_no?: number
+          payer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_transactions_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "call_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_transactions_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "call_transactions_payer_id_fkey"
+            columns: ["payer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calling_packages: {
+        Row: {
+          coins: number
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          price_paise: number
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          coins: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          price_paise: number
+          sort_order?: number
+        }
+        Update: {
+          coins?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_paise?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
       coin_packages: {
         Row: {
           bonus_coins: number
@@ -179,6 +391,42 @@ export type Database = {
             columns: ["video_id"]
             isOneToOne: false
             referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_call_settings: {
+        Row: {
+          audio_enabled: boolean
+          availability: string
+          min_balance_coins: number
+          updated_at: string
+          user_id: string
+          video_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          audio_enabled?: boolean
+          availability?: string
+          min_balance_coins?: number
+          updated_at?: string
+          user_id: string
+          video_enabled?: boolean
+        }
+        Update: {
+          audio_enabled?: boolean
+          availability?: string
+          min_balance_coins?: number
+          updated_at?: string
+          user_id?: string
+          video_enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_call_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -302,6 +550,7 @@ export type Database = {
       earnings: {
         Row: {
           amount: number
+          call_session_id: string | null
           created_at: string
           creator_id: string
           gift_transaction_id: string | null
@@ -318,6 +567,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          call_session_id?: string | null
           created_at?: string
           creator_id: string
           gift_transaction_id?: string | null
@@ -333,6 +583,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          call_session_id?: string | null
           created_at?: string
           creator_id?: string
           gift_transaction_id?: string | null
@@ -347,6 +598,13 @@ export type Database = {
           video_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "earnings_call_session_id_fkey"
+            columns: ["call_session_id"]
+            isOneToOne: false
+            referencedRelation: "call_sessions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "earnings_creator_id_fkey"
             columns: ["creator_id"]
@@ -654,6 +912,7 @@ export type Database = {
         Row: {
           amount_paise: number
           bonus_coins: number
+          calling_package_id: string | null
           coin_package_id: string | null
           coins: number
           created_at: string
@@ -677,6 +936,7 @@ export type Database = {
         Insert: {
           amount_paise: number
           bonus_coins?: number
+          calling_package_id?: string | null
           coin_package_id?: string | null
           coins?: number
           created_at?: string
@@ -699,6 +959,7 @@ export type Database = {
         Update: {
           amount_paise?: number
           bonus_coins?: number
+          calling_package_id?: string | null
           coin_package_id?: string | null
           coins?: number
           created_at?: string
@@ -719,6 +980,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "payment_transactions_calling_package_id_fkey"
+            columns: ["calling_package_id"]
+            isOneToOne: false
+            referencedRelation: "calling_packages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payment_transactions_coin_package_id_fkey"
             columns: ["coin_package_id"]
@@ -1289,6 +1557,7 @@ export type Database = {
         Returns: {
           amount_paise: number
           bonus_coins: number
+          calling_package_id: string | null
           coin_package_id: string | null
           coins: number
           created_at: string
@@ -1316,6 +1585,30 @@ export type Database = {
         }
       }
       _calculate_video_earnings: { Args: { _day: string }; Returns: number }
+      _call_age_ok: { Args: { _user: string }; Returns: boolean }
+      _call_bill: {
+        Args: { _at: string; _final: boolean; _id: string }
+        Returns: boolean
+      }
+      _call_expire: { Args: { _user: string }; Returns: undefined }
+      _call_finish: {
+        Args: {
+          _at: string
+          _by: string
+          _id: string
+          _reason: string
+          _status: string
+        }
+        Returns: undefined
+      }
+      _call_sync: {
+        Args: {
+          _caller_present: boolean
+          _creator_present: boolean
+          _id: string
+        }
+        Returns: Json
+      }
       _finish_refund: {
         Args: { _attempt: string; _ok: boolean; _payment_id: string }
         Returns: undefined
@@ -1361,7 +1654,12 @@ export type Database = {
         Args: { _days?: number }
         Returns: number
       }
+      admin_call_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_end_call: {
+        Args: { _id: string; _note?: string }
+        Returns: undefined
+      }
       admin_finance_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_grant_membership: {
         Args: { _note?: string; _plan_id: string; _user_id: string }
@@ -1450,6 +1748,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      creator_call_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       creator_studio_stats: { Args: { _days?: number }; Returns: Json }
       creator_video_report: {
         Args: Record<PropertyKey, never>
@@ -1466,6 +1765,7 @@ export type Database = {
           views_count: number
         }[]
       }
+      end_call: { Args: { _id: string }; Returns: string }
       feed_for_you: {
         Args: { _limit?: number; _offset?: number }
         Returns: {
@@ -1514,6 +1814,7 @@ export type Database = {
         Args: { _coins: number; _details: string; _method: string }
         Returns: string
       }
+      respond_call: { Args: { _accept: boolean; _id: string }; Returns: string }
       sample_content_enabled: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -1527,9 +1828,22 @@ export type Database = {
         }
         Returns: Json
       }
+      set_call_settings: {
+        Args: {
+          _audio: boolean
+          _availability: string
+          _min_balance: number
+          _video: boolean
+        }
+        Returns: undefined
+      }
       setting_number: {
         Args: { _default: number; _key: string }
         Returns: number
+      }
+      start_call: {
+        Args: { _creator_id: string; _kind: string }
+        Returns: string
       }
       trending_hashtags: {
         Args: { _limit?: number }

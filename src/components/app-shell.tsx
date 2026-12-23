@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Compass, Home, MessageCircle, Plus, ShieldCheck, User, Wallet } from "lucide-react";
+import { BarChart3, Compass, Home, MessageCircle, Phone, Plus, ShieldCheck, User, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BrandLockup, BrandMark } from "@/components/brand-mark";
+import { IncomingCall } from "@/components/incoming-call";
 import { useMe } from "@/hooks/use-me";
 import { isStaff } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Wallet className="size-5 shrink-0" />
             <span className="hidden lg:inline">Wallet</span>
           </Link>
+          <Link
+            to="/calls"
+            className="flex items-center justify-center gap-3 rounded-xl px-3 py-3 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground lg:justify-start"
+            activeProps={{ className: "bg-accent text-foreground font-semibold" }}
+            aria-label="Calls"
+          >
+            <Phone className="size-5 shrink-0" />
+            <span className="hidden lg:inline">Calls</span>
+          </Link>
           {me.profile.is_creator ? (
             <Link
               to="/studio"
@@ -77,6 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </p>
       ) : null}
 
+      <IncomingCall />
       <main className="pb-16 md:pb-0">{children}</main>
 
       <nav

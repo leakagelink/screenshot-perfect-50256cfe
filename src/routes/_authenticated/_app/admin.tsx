@@ -26,17 +26,19 @@ import {
   settingsQuery,
   type Profile,
 } from "@/lib/api";
+import { CallsTab } from "@/components/admin-calls";
 import { DEFAULT_BRAND } from "@/lib/brand";
 import { formatCount, timeAgo } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
-type Tab = "overview" | "users" | "content" | "reports" | "money" | "settings";
+type Tab = "overview" | "users" | "content" | "reports" | "money" | "calls" | "settings";
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "users", label: "Users" },
   { id: "content", label: "Content" },
   { id: "reports", label: "Reports" },
   { id: "money", label: "Money" },
+  { id: "calls", label: "Calls" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -46,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
     const tab = search["tab"];
     const section = MONEY_SECTIONS.find((item) => item.id === search["section"] && item.id !== "overview")?.id;
     if (tab === "money") return section ? { tab, section } : { tab };
-    return tab === "users" || tab === "content" || tab === "reports" || tab === "settings" ? { tab } : {};
+    return tab === "users" || tab === "content" || tab === "reports" || tab === "calls" || tab === "settings" ? { tab } : {};
   },
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
@@ -72,7 +74,7 @@ function Admin() {
   const { tab, section } = Route.useSearch();
   const current: Tab = tab ?? "overview";
   const admin = isAdmin(me);
-  const tabs = TABS.filter((item) => admin || (item.id !== "users" && item.id !== "settings" && item.id !== "money"));
+  const tabs = TABS.filter((item) => admin || (item.id !== "users" && item.id !== "settings" && item.id !== "money" && item.id !== "calls"));
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pt-5 pb-8">
@@ -102,6 +104,7 @@ function Admin() {
         {current === "content" ? <ContentTab /> : null}
         {current === "reports" ? <ReportsTab /> : null}
         {current === "money" && admin ? <MoneyTab section={section ?? "overview"} /> : null}
+        {current === "calls" && admin ? <CallsTab /> : null}
         {current === "settings" && admin ? <SettingsTab /> : null}
       </div>
     </div>
@@ -421,7 +424,7 @@ function ReportsTab() {
             ) : null}
             {report.status === "open" ? (
               <>
-                {report.target_type !== "user" ? (
+                {report.target_type !== "user" && report.target_type !== "call" ? (
                   <Button
                     size="sm"
                     variant="destructive"

@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
+import { Route as AuthenticatedAppCallsRouteImport } from './routes/_authenticated/_app/calls'
 import { Route as AuthenticatedAppChatRouteImport } from './routes/_authenticated/_app/chat'
 import { Route as AuthenticatedAppCreateRouteImport } from './routes/_authenticated/_app/create'
 import { Route as AuthenticatedAppExploreRouteImport } from './routes/_authenticated/_app/explore'
@@ -26,6 +27,7 @@ import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/_app/settings'
 import { Route as AuthenticatedAppStudioRouteImport } from './routes/_authenticated/_app/studio'
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/_app/wallet'
+import { Route as AuthenticatedAppCallCallIdRouteImport } from './routes/_authenticated/_app/call.$callId'
 import { Route as AuthenticatedAppTagTagRouteImport } from './routes/_authenticated/_app/tag.$tag'
 import { Route as AuthenticatedAppUUsernameRouteImport } from './routes/_authenticated/_app/u.$username'
 import { Route as AuthenticatedAppVVideoIdRouteImport } from './routes/_authenticated/_app/v.$videoId'
@@ -61,6 +63,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
 const AuthenticatedAppAdminRoute = AuthenticatedAppAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppCallsRoute = AuthenticatedAppCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
 const AuthenticatedAppChatRoute = AuthenticatedAppChatRouteImport.update({
@@ -115,6 +122,12 @@ const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppCallCallIdRoute =
+  AuthenticatedAppCallCallIdRouteImport.update({
+    id: '/call/$callId',
+    path: '/call/$callId',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppTagTagRoute = AuthenticatedAppTagTagRouteImport.update({
   id: '/tag/$tag',
   path: '/tag/$tag',
@@ -139,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin': typeof AuthenticatedAppAdminRoute
+  '/calls': typeof AuthenticatedAppCallsRoute
   '/chat': typeof AuthenticatedAppChatRoute
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
@@ -149,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedAppSettingsRoute
   '/studio': typeof AuthenticatedAppStudioRoute
   '/wallet': typeof AuthenticatedAppWalletRoute
+  '/call/$callId': typeof AuthenticatedAppCallCallIdRoute
   '/tag/$tag': typeof AuthenticatedAppTagTagRoute
   '/u/$username': typeof AuthenticatedAppUUsernameRoute
   '/v/$videoId': typeof AuthenticatedAppVVideoIdRoute
@@ -159,6 +174,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/admin': typeof AuthenticatedAppAdminRoute
+  '/calls': typeof AuthenticatedAppCallsRoute
   '/chat': typeof AuthenticatedAppChatRoute
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
@@ -169,6 +185,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedAppSettingsRoute
   '/studio': typeof AuthenticatedAppStudioRoute
   '/wallet': typeof AuthenticatedAppWalletRoute
+  '/call/$callId': typeof AuthenticatedAppCallCallIdRoute
   '/tag/$tag': typeof AuthenticatedAppTagTagRoute
   '/u/$username': typeof AuthenticatedAppUUsernameRoute
   '/v/$videoId': typeof AuthenticatedAppVVideoIdRoute
@@ -182,6 +199,7 @@ export interface FileRoutesById {
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
+  '/_authenticated/_app/calls': typeof AuthenticatedAppCallsRoute
   '/_authenticated/_app/chat': typeof AuthenticatedAppChatRoute
   '/_authenticated/_app/create': typeof AuthenticatedAppCreateRoute
   '/_authenticated/_app/explore': typeof AuthenticatedAppExploreRoute
@@ -192,6 +210,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/_app/studio': typeof AuthenticatedAppStudioRoute
   '/_authenticated/_app/wallet': typeof AuthenticatedAppWalletRoute
+  '/_authenticated/_app/call/$callId': typeof AuthenticatedAppCallCallIdRoute
   '/_authenticated/_app/tag/$tag': typeof AuthenticatedAppTagTagRoute
   '/_authenticated/_app/u/$username': typeof AuthenticatedAppUUsernameRoute
   '/_authenticated/_app/v/$videoId': typeof AuthenticatedAppVVideoIdRoute
@@ -204,6 +223,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/onboarding'
     | '/admin'
+    | '/calls'
     | '/chat'
     | '/create'
     | '/explore'
@@ -214,6 +234,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/studio'
     | '/wallet'
+    | '/call/$callId'
     | '/tag/$tag'
     | '/u/$username'
     | '/v/$videoId'
@@ -224,6 +245,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/onboarding'
     | '/admin'
+    | '/calls'
     | '/chat'
     | '/create'
     | '/explore'
@@ -234,6 +256,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/studio'
     | '/wallet'
+    | '/call/$callId'
     | '/tag/$tag'
     | '/u/$username'
     | '/v/$videoId'
@@ -246,6 +269,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app'
     | '/_authenticated/onboarding'
     | '/_authenticated/_app/admin'
+    | '/_authenticated/_app/calls'
     | '/_authenticated/_app/chat'
     | '/_authenticated/_app/create'
     | '/_authenticated/_app/explore'
@@ -256,6 +280,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/settings'
     | '/_authenticated/_app/studio'
     | '/_authenticated/_app/wallet'
+    | '/_authenticated/_app/call/$callId'
     | '/_authenticated/_app/tag/$tag'
     | '/_authenticated/_app/u/$username'
     | '/_authenticated/_app/v/$videoId'
@@ -317,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAppAdminRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/calls': {
+      id: '/_authenticated/_app/calls'
+      path: '/calls'
+      fullPath: '/calls'
+      preLoaderRoute: typeof AuthenticatedAppCallsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/chat': {
@@ -389,6 +421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWalletRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/call/$callId': {
+      id: '/_authenticated/_app/call/$callId'
+      path: '/call/$callId'
+      fullPath: '/call/$callId'
+      preLoaderRoute: typeof AuthenticatedAppCallCallIdRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/tag/$tag': {
       id: '/_authenticated/_app/tag/$tag'
       path: '/tag/$tag'
@@ -415,6 +454,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRoute
+  AuthenticatedAppCallsRoute: typeof AuthenticatedAppCallsRoute
   AuthenticatedAppChatRoute: typeof AuthenticatedAppChatRoute
   AuthenticatedAppCreateRoute: typeof AuthenticatedAppCreateRoute
   AuthenticatedAppExploreRoute: typeof AuthenticatedAppExploreRoute
@@ -425,6 +465,7 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppStudioRoute: typeof AuthenticatedAppStudioRoute
   AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
+  AuthenticatedAppCallCallIdRoute: typeof AuthenticatedAppCallCallIdRoute
   AuthenticatedAppTagTagRoute: typeof AuthenticatedAppTagTagRoute
   AuthenticatedAppUUsernameRoute: typeof AuthenticatedAppUUsernameRoute
   AuthenticatedAppVVideoIdRoute: typeof AuthenticatedAppVVideoIdRoute
@@ -432,6 +473,7 @@ interface AuthenticatedAppRouteRouteChildren {
 
 const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppAdminRoute: AuthenticatedAppAdminRoute,
+  AuthenticatedAppCallsRoute: AuthenticatedAppCallsRoute,
   AuthenticatedAppChatRoute: AuthenticatedAppChatRoute,
   AuthenticatedAppCreateRoute: AuthenticatedAppCreateRoute,
   AuthenticatedAppExploreRoute: AuthenticatedAppExploreRoute,
@@ -442,6 +484,7 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppStudioRoute: AuthenticatedAppStudioRoute,
   AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,
+  AuthenticatedAppCallCallIdRoute: AuthenticatedAppCallCallIdRoute,
   AuthenticatedAppTagTagRoute: AuthenticatedAppTagTagRoute,
   AuthenticatedAppUUsernameRoute: AuthenticatedAppUUsernameRoute,
   AuthenticatedAppVVideoIdRoute: AuthenticatedAppVVideoIdRoute,
