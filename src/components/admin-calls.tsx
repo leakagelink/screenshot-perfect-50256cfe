@@ -130,7 +130,7 @@ function Rates() {
     <section className="rounded-2xl border border-border bg-card p-5">
       <h2 className="text-lg font-bold">Calling rates and rules</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        The per-minute rates come from your brief. The creator share, refund window and minimum age are editable drafts; confirm
+        The per-minute rates come from your brief. The creator share is confirmed at 50%. The refund window and minimum age are editable drafts; confirm
         them before launch. Changes apply to new calls only.
       </p>
       <div className="mt-4 space-y-3">
