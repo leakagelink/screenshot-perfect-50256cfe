@@ -1,11 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, Clock, Coins, Eye, Film, Heart, TrendingUp, UserPlus, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { toast } from "sonner";
 
-import { EmptyState, ListSkeleton, Page, PageTitle, RouteError } from "@/components/page-parts";
+import { EmptyState, ListSkeleton, Page, PageTitle, RouteError, RouteNotFound } from "@/components/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
@@ -35,6 +35,13 @@ export const Route = createFileRoute("/_authenticated/_app/studio")({
     const days = Number(search["days"]);
     return days === 7 || days === 90 ? { days } : {};
   },
+  loaderDeps: ({ search }) => ({ days: search.days ?? 30 }),
+  loader: async ({ context, deps }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(studioStatsQuery(deps.days)),
+      context.queryClient.ensureQueryData(walletQuery),
+    ]);
+  },
   head: () => ({
     meta: [
       { title: `Creator Studio — ${DEFAULT_BRAND}` },
@@ -46,6 +53,7 @@ export const Route = createFileRoute("/_authenticated/_app/studio")({
     ],
   }),
   errorComponent: RouteError,
+  notFoundComponent: () => <RouteNotFound what="page" />,
   component: Studio,
 });
 
@@ -83,8 +91,8 @@ const SOURCE_LABEL: Record<string, string> = {
 function StudioDashboard() {
   const { days: picked } = Route.useSearch();
   const days = picked ?? 30;
-  const stats = useQuery(studioStatsQuery(days));
-  const wallet = useQuery(walletQuery);
+  const stats = useSuspenseQuery(studioStatsQuery(days));
+  const wallet = useSuspenseQuery(walletQuery);
   const settings = useQuery(economySettingsQuery);
   const coinValue = settings.data?.coinValuePaise ?? 0;
 
@@ -232,7 +240,7 @@ function Monetization() {
           <p className="mt-1 text-sm text-muted-foreground">
             Approved creators earn {formatCoins(settings.data?.videoCoinsPer1000 ?? 0)} coins per 1,000 qualified views. A
             qualified view is a real member watching for at least 3 seconds, counted once per day; your own views, sample
-            content and suspicious traffic don't count. Earnings are worked out daily and checked by an admin before you can
+            content don't count. An admin must review earnings for suspicious activity before you can
             withdraw them.
           </p>
         </div>

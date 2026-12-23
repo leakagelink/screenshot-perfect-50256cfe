@@ -7,12 +7,15 @@ Sign-up/sign-in (email, Google), password reset, onboarding with age check, prof
 vertical video feed (For You / Following / Trending), Explore and search, posts (text, photos), likes, comments
 and replies, saves, follows, hashtags, reporting, basic admin (overview, members, content, reports, settings).
 
-## Phase 2 – Creator economy (built, payments waiting)
+## Phase 2 – Creator economy (screens added; verification and payments waiting)
 Wallet with separate purchased, bonus and earning balances and a permanent ledger; coin packs; Starter/Pro/Elite
 memberships (bonus coins, extra uploads, badge, 2X For You ranking boost); gift store; Creator Studio (stats, charts,
 per-video earnings); monetization applications; daily video earnings; earnings approval; withdrawals; admin Money section.
 
 ## Open
+- Phase 2 signed-in screen checks — blocked by unavailable Lovable Cloud sign-in/testing connection.
+- Phase 2 financial guard migration (require payout reference; serialize upload limits and gift wallet locking) — blocked by unavailable Lovable Cloud connection. Nothing from this guard migration was applied.
+- Phase 2 draft values — coin pack, membership and gift prices, earned-coin payout value, minimum withdrawal and video earnings rate await owner confirmation before production money. Gift creator share is confirmed at 50%.
 - Coin pack and membership checkout — waits on the owner connecting Razorpay (they skipped the connect card). Buy buttons
   show "Payments are not set up yet"; refunds need the same connection.
 - Phone/OTP sign-in — waits on an SMS provider the owner chooses.

@@ -69,7 +69,7 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
       <div className="px-4">
         <div className="-mt-10 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3">
           <UserAvatar person={profile} className="size-24 border-4 border-background text-2xl" />
-          <div className="flex justify-end gap-2 pb-1">
+          <div className="flex flex-wrap justify-end gap-2 pb-1">
             {isOwn ? (
               <>
                 {isStaff(me) ? (

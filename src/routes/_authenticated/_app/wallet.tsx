@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDownLeft, ArrowUpRight, Coins, Crown, Gift, Receipt, Sparkles } from "lucide-react";
 import { useState } from "react";
 
-import { EmptyState, ListSkeleton, Page, PageTitle, RouteError } from "@/components/page-parts";
+import { EmptyState, ListSkeleton, Page, PageTitle, RouteError, RouteNotFound } from "@/components/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -45,6 +45,7 @@ export const Route = createFileRoute("/_authenticated/_app/wallet")({
     ],
   }),
   errorComponent: RouteError,
+  notFoundComponent: () => <RouteNotFound what="page" />,
   component: WalletPage,
 });
 

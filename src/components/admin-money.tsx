@@ -298,7 +298,7 @@ function WithdrawalRow({ row }: { row: WithdrawalWithCreator }) {
                 Approve
               </Button>
             ) : (
-              <Button size="sm" disabled={action.isPending} onClick={() => action.mutate(() => economyAdmin.processWithdrawal(row.id, "paid", note, reference))}>
+              <Button size="sm" disabled={action.isPending || !reference.trim()} onClick={() => action.mutate(() => economyAdmin.processWithdrawal(row.id, "paid", note, reference.trim()))}>
                 Mark paid
               </Button>
             )}
@@ -367,7 +367,7 @@ function Catalog() {
   if (error) return <p className="text-sm text-destructive">{error.message}</p>;
   return (
     <>
-      <Panel title="Coin packs" text="Prices are in rupees. Turning a pack off hides it from the wallet.">
+      <Panel title="Coin packs" text="Prices are editable drafts in rupees. Confirm them before connecting payments. Turning a pack off hides it from the wallet.">
         <div className="space-y-3">
           {data.packages.map((pack) => (
             <PackageForm key={`${pack.id}-${pack.price_paise}-${pack.is_active}`} pack={pack} />
@@ -375,7 +375,7 @@ function Catalog() {
           <PackageForm pack={null} />
         </div>
       </Panel>
-      <Panel title="Membership plans" text="Benefits: one per line. Changes apply to new purchases.">
+      <Panel title="Membership plans" text="Prices are editable drafts. Benefits: one per line. Changes apply to new purchases; tools marked coming later are not available yet.">
         <div className="space-y-4">
           {data.plans.map((plan) => (
             <PlanForm key={`${plan.id}-${plan.price_paise}-${plan.is_active}`} plan={plan} />
@@ -617,7 +617,7 @@ function RatesForm({
     },
   ];
   return (
-    <Panel title="Rates and limits" text="Changes apply from now on; past earnings are not recalculated.">
+    <Panel title="Rates and limits" text="The gift creator share is confirmed at 50%. Other values are editable drafts; confirm them before paying creators. Changes apply from now on, not to past earnings.">
       <div className="space-y-4">
         {rows.map((row) => (
           <RateRow

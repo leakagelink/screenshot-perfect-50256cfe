@@ -2,7 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Coins, Crown, Upload } from "lucide-react";
 
-import { Page, PageTitle, RouteError } from "@/components/page-parts";
+import { Page, PageTitle, RouteError, RouteNotFound } from "@/components/page-parts";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
 import { DEFAULT_BRAND } from "@/lib/brand";
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/_app/membership")({
     ],
   }),
   errorComponent: RouteError,
+  notFoundComponent: () => <RouteNotFound what="page" />,
   component: MembershipPage,
 });
 
@@ -99,6 +100,9 @@ function MembershipPage() {
               {plan.benefits.map((benefit) => (
                 <li key={benefit} className="flex gap-2">
                   <Check className="mt-0.5 size-4 shrink-0 text-success" /> {benefit}
+                  {/AI|scheduling|themes|customization|support|promotional|tools|early feature/i.test(benefit) ? (
+                    <span className="text-xs text-muted-foreground">(coming later)</span>
+                  ) : null}
                 </li>
               ))}
             </ul>
