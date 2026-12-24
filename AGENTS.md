@@ -45,3 +45,5 @@ use the editor.
 - Money amounts are integers: rupees in paise, coins as whole numbers; rates and limits live in `admin_settings` and are never hard-coded. Why: the owner configures prices and revenue share.
 - Checkout buttons stay disabled (`PAYMENTS_READY = false` in wallet/membership routes) until a payment provider is connected. Why: no simulated payments.
 
+
+- Calling billing is verified against LiveKit room presence in authenticated server functions; only service-role code calls `_call_sync`, and all member data access stays in `api.ts`. Why: browser claims must not start billing or modify balances.

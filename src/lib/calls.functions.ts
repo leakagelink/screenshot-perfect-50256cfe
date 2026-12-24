@@ -101,7 +101,7 @@ export const syncCall = createServerFn({ method: "POST" })
       return { ok: false, error: "We couldn't update this call." };
     }
     const state = result.data as unknown as CallState;
-    if (config && LIVE.includes(call.status) && !LIVE.includes(state.status)) await closeRoom(config, call.room_name);
+    if (config && !LIVE.includes(state.status)) await closeRoom(config, call.room_name);
     return { ok: true, call: { ...state, caller_balance: context.userId === state.caller_id ? state.caller_balance : null } };
   });
 

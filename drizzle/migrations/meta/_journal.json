@@ -50,6 +50,13 @@
       "when": 1798050348222,
       "tag": "0006_phase3_calling",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798135102378,
+      "tag": "0007_call_session_safety",
+      "breakpoints": true
     }
   ]
 }

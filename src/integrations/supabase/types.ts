@@ -134,6 +134,7 @@ export type Database = {
           end_reason: string | null
           ended_at: string | null
           ended_by: string | null
+          grace_seconds: number
           id: string
           kind: string
           last_seen_at: string | null
@@ -156,6 +157,7 @@ export type Database = {
           end_reason?: string | null
           ended_at?: string | null
           ended_by?: string | null
+          grace_seconds?: number
           id?: string
           kind: string
           last_seen_at?: string | null
@@ -177,6 +179,7 @@ export type Database = {
           end_reason?: string | null
           ended_at?: string | null
           ended_by?: string | null
+          grace_seconds?: number
           id?: string
           kind?: string
           last_seen_at?: string | null

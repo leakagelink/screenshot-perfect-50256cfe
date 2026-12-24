@@ -47,6 +47,7 @@ begin
   perform set_config('test.uid', F::text, false);
   _id := public.start_call(C, 'audio');
   perform pg_temp.eq('ringing costs nothing', pg_temp.bal(F), 105::bigint);
+  perform pg_temp.fails(format('insert into call_sessions (caller_id, creator_id, kind, rate_per_minute, creator_share_pct, room_name) values (%L, %L, %L, 9, 50, %L)', C, F, 'audio', 'cross-role-test'), 'busy');
   perform set_config('test.uid', F2::text, false);
   perform pg_temp.fails(format('select public.start_call(%L, %L)', C, 'audio'), 'busy');
   perform pg_temp.fails(format('select public.respond_call(%L, true)', _id), 'not found');
@@ -85,9 +86,11 @@ begin
   perform set_config('test.uid', C::text, false); perform public.respond_call(_id, true);
   _j := public._call_sync(_id, true, true);
   perform pg_temp.eq('charged on connect', pg_temp.bal(F), 69::bigint);
+  update admin_settings set value = '0' where key = 'call_grace_seconds';
   perform public.end_call(_id);
   perform pg_temp.eq('instant drop refunded', pg_temp.bal(F), 78::bigint);
   perform pg_temp.eq('refund flagged', (select refunded from call_sessions where id = _id), true);
+  update admin_settings set value = '10' where key = 'call_grace_seconds';
   perform pg_temp.eq('no earnings for refunded call', (select count(*) from earnings where call_session_id = _id), 0::bigint);
 
   -- balance runs out: call ends by itself after the paid minute
@@ -100,6 +103,7 @@ begin
   _j := public._call_sync(_id, true, true);
   perform pg_temp.eq('ended when coins ran out', (_j->>'status') || ':' || (_j->>'end_reason'), 'ended:insufficient_balance');
   perform pg_temp.eq('only paid minute billed', (_j->>'billed_minutes')::int, 1);
+  perform pg_temp.eq('ended at the paid minute boundary', (select extract(epoch from (ended_at - connected_at))::int from call_sessions where id = _id), 60);
   perform set_config('test.uid', F2::text, false);
   perform pg_temp.fails(format('select public.start_call(%L, %L)', C, 'audio'), 'at least 9 coins');
 
