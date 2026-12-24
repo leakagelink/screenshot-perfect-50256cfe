@@ -39,7 +39,7 @@ export const PEOPLE = {
   leo: person("p-leo", "Leo Park", "leo.cuts"),
 };
 
-export type PreviewMessage = { id: string; mine: boolean; text: string; time: string };
+export type PreviewMessage = { id: string; mine: boolean; text: string; time: string; image?: string; voice?: string };
 export type PreviewChat = {
   id: string;
   person: PreviewPerson;
@@ -136,7 +136,7 @@ export type PreviewMission = {
   progress: number;
   goal: number;
   reward: number;
-  period: "daily" | "weekly";
+  period: "daily" | "weekly" | "monthly";
 };
 
 export const PREVIEW_MISSIONS: PreviewMission[] = [
@@ -146,6 +146,9 @@ export const PREVIEW_MISSIONS: PreviewMission[] = [
   { id: "m4", title: "Follow 5 creators", text: "Find five new creators this week.", progress: 3, goal: 5, reward: 15, period: "weekly" },
   { id: "m5", title: "Post 2 videos", text: "Upload two videos this week.", progress: 2, goal: 2, reward: 30, period: "weekly" },
   { id: "m6", title: "7-day streak", text: "Open the app seven days in a row.", progress: 4, goal: 7, reward: 50, period: "weekly" },
+  { id: "m7", title: "Creator sprint", text: "Post on 20 different days this month.", progress: 12, goal: 20, reward: 300, period: "monthly" },
+  { id: "m8", title: "Community champion", text: "Get 100 replies to your comments this month.", progress: 100, goal: 100, reward: 150, period: "monthly" },
+  { id: "m9", title: "Gift giver", text: "Send gifts to 10 different creators this month.", progress: 3, goal: 10, reward: 100, period: "monthly" },
 ];
 
 export const PREVIEW_STREAK = {
@@ -356,3 +359,148 @@ export const REMIX_MODES = [
   { id: "react", name: "React", text: "Your camera appears in a small window over this video." },
   { id: "stitch", name: "Stitch", text: "Use the first 5 seconds of this video, then continue with yours." },
 ] as const;
+
+export const PREVIEW_REWARD_HISTORY = [
+  { id: "h1", title: "Watch 10 videos", kind: "Daily mission", coins: 5, when: "Today" },
+  { id: "h2", title: "Day 4 streak bonus", kind: "Streak", coins: 2, when: "Today" },
+  { id: "h3", title: "Post 2 videos", kind: "Weekly mission", coins: 30, when: "Yesterday" },
+  { id: "h4", title: "Leave 3 comments", kind: "Daily mission", coins: 5, when: "2 days ago" },
+  { id: "h5", title: "Community champion", kind: "Monthly challenge", coins: 150, when: "Last month" },
+];
+
+export type PreviewChallenge = {
+  id: string;
+  host: PreviewPerson;
+  title: string;
+  text: string;
+  prize: string;
+  ends: string;
+  finished: boolean;
+  entries: { id: string; person: PreviewPerson; title: string; votes: number }[];
+};
+
+export const PREVIEW_CHALLENGES: PreviewChallenge[] = [
+  {
+    id: "ch1",
+    host: PEOPLE.maya,
+    title: "15-second footwork challenge",
+    text: "Film your best 15 seconds of footwork to this week's sound. The audience picks the winner.",
+    prize: "1,000 coins",
+    ends: "Voting ends in 2 days",
+    finished: false,
+    entries: [
+      { id: "e1", person: PEOPLE.kabir, title: "Garage session", votes: 412 },
+      { id: "e2", person: PEOPLE.leo, title: "One take, no cuts", votes: 366 },
+      { id: "e3", person: PEOPLE.anika, title: "Kitchen floor shuffle", votes: 201 },
+    ],
+  },
+  {
+    id: "ch2",
+    host: PEOPLE.rafa,
+    title: "Three-ingredient dinner",
+    text: "Cook something you would actually eat with only three ingredients.",
+    prize: "500 coins",
+    ends: "Finished last week",
+    finished: true,
+    entries: [
+      { id: "e4", person: PEOPLE.anika, title: "Garlic butter noodles", votes: 958 },
+      { id: "e5", person: PEOPLE.noor, title: "Tomato egg rice", votes: 640 },
+      { id: "e6", person: PEOPLE.freya, title: "Campfire flatbread", votes: 377 },
+    ],
+  },
+];
+
+export const PREVIEW_COLLAB_REQUESTS = [
+  { id: "r1", person: PEOPLE.noor, listing: "Illustrated cover art swap", pitch: "I draw covers for music creators. I can send three sketches within a week.", time: "2h" },
+  { id: "r2", person: PEOPLE.kabir, listing: "Illustrated cover art swap", pitch: "I'd love matching thumbnails for my workout series.", time: "1d" },
+];
+
+export const PREVIEW_MY_APPLICATIONS = [
+  { id: "ap1", person: PEOPLE.rafa, title: "Home cooks to test a spice kit", status: "Waiting" },
+  { id: "ap2", person: PEOPLE.freya, title: "Swap shoutouts with outdoor creators", status: "Accepted" },
+  { id: "ap3", person: PEOPLE.maya, title: "Dance duet partner for a 5-part series", status: "Declined" },
+] as const;
+
+export type PreviewActiveCollab = {
+  id: string;
+  partner: PreviewPerson;
+  title: string;
+  type: CollabType;
+  due: string;
+  payout: string | null;
+  deliverables: { id: string; label: string; done: boolean }[];
+};
+
+export const PREVIEW_ACTIVE_COLLABS: PreviewActiveCollab[] = [
+  {
+    id: "ac1",
+    partner: PEOPLE.dario,
+    title: "Weekly acoustic covers",
+    type: "Series",
+    due: "Next video due Friday",
+    payout: "Revenue split",
+    deliverables: [
+      { id: "d1", label: "Cover 1 published", done: true },
+      { id: "d2", label: "Cover 2 published", done: true },
+      { id: "d3", label: "Cover 3 published", done: false },
+      { id: "d4", label: "Cover 4 published", done: false },
+    ],
+  },
+  {
+    id: "ac2",
+    partner: PEOPLE.freya,
+    title: "Outdoor shoutout swap",
+    type: "Shoutout",
+    due: "Due in 5 days",
+    payout: null,
+    deliverables: [
+      { id: "d5", label: "Post your shoutout video", done: false },
+      { id: "d6", label: "Partner posts their shoutout", done: true },
+    ],
+  },
+];
+
+export const PREVIEW_INSIGHTS = {
+  uniqueViewers: 18400,
+  shares: 932,
+  watchHours: 412,
+  avgWatchSeconds: 21,
+  completionRate: 38,
+  /** Share of viewers still watching at each tenth of the video. */
+  retention: [100, 88, 76, 67, 59, 52, 47, 43, 40, 38],
+};
+
+export const PREVIEW_BLOCKED = [PEOPLE.leo, PEOPLE.kabir];
+
+export const PREVIEW_FAQ = [
+  { q: "How do coins work?", a: "Coins are used to send gifts and to pay for calls with creators. Coins you buy can be spent in the app but can never be withdrawn as money." },
+  { q: "How are calls charged?", a: "Calls are charged per started minute once both people are connected. Ringing is free, and a declined or missed call costs nothing." },
+  { q: "How do creators get paid?", a: "Creators earn from gifts, calls and approved video earnings. Earnings are reviewed by an admin first, and approved earnings can then be withdrawn." },
+  { q: "How do I report something?", a: "Open the menu on any video, post, comment or profile and choose Report. Moderators review every report." },
+  { q: "How do I delete my account?", a: "Go to Settings, then Account, and choose Delete account. This removes your profile and everything you posted." },
+];
+
+export const PREVIEW_ADMIN_CAMPAIGNS = [
+  { id: "g1", name: "Festive double coins", kind: "Bonus coins", status: "Scheduled", reach: 0, window: "Starts in 4 days" },
+  { id: "g2", name: "New creator welcome", kind: "Mission pack", status: "Running", reach: 1840, window: "Ends in 12 days" },
+  { id: "g3", name: "Weekend streak boost", kind: "Streak bonus", status: "Ended", reach: 5210, window: "Ended last Sunday" },
+];
+
+export const PREVIEW_ADMIN_TRENDING = [
+  { id: "t1", name: "Dance", pinned: true },
+  { id: "t2", name: "Food", pinned: true },
+  { id: "t3", name: "Music", pinned: false },
+  { id: "t4", name: "Fitness", pinned: false },
+  { id: "t5", name: "Travel", pinned: false },
+];
+
+export const PREVIEW_ADMIN_COLLABS = [
+  { id: "ad1", owner: PEOPLE.rafa, title: "Home cooks to test a spice kit", type: "Brand deal", applications: 31, status: "Open" },
+  { id: "ad2", owner: PEOPLE.maya, title: "Dance duet partner for a 5-part series", type: "Duet", applications: 14, status: "Open" },
+  { id: "ad3", owner: PEOPLE.leo, title: "Barber shop tour swap", type: "Shoutout", applications: 2, status: "Waiting for review" },
+];
+
+export const PREVIEW_ADMIN_DISPUTES = [
+  { id: "dp1", raisedBy: PEOPLE.anika, against: PEOPLE.rafa, title: "Home cooks to test a spice kit", reason: "Video delivered, coins not released after 10 days.", coins: 2000, time: "3h" },
+  { id: "dp2", raisedBy: PEOPLE.dario, against: PEOPLE.noor, title: "Cover art for acoustic series", reason: "Artwork was not delivered by the agreed date.", coins: 600, time: "2d" },
+];

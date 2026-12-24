@@ -368,6 +368,29 @@ export async function setFollow(profileId: string, follow: boolean): Promise<voi
   );
 }
 
+export const CONNECTIONS_LIMIT = 100;
+
+/** The newest followers of a member, or the newest members they follow. */
+export const connectionsQuery = (profileId: string, kind: "followers" | "following") =>
+  queryOptions({
+    queryKey: ["profile", "connections", profileId, kind],
+    queryFn: async (): Promise<Author[]> => {
+      const rows = unwrap<{ person: Author | null }[]>(
+        await supabase
+          .from("follows")
+          .select(
+            kind === "followers"
+              ? `person:profiles!follows_follower_id_fkey(${AUTHOR})`
+              : `person:profiles!follows_following_id_fkey(${AUTHOR})`,
+          )
+          .eq(kind === "followers" ? "following_id" : "follower_id", profileId)
+          .order("created_at", { ascending: false })
+          .limit(CONNECTIONS_LIMIT),
+      );
+      return signMedia(rows.flatMap((row) => (row.person ? [row.person] : [])));
+    },
+  });
+
 // ---------- search ----------
 export const searchQuery = (term: string) =>
   queryOptions({

@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { CallButtons } from "@/components/call-buttons";
+import { ConnectionsDialog } from "@/components/connections-dialog";
 import { FollowButton } from "@/components/follow-button";
 import { GiftSheet } from "@/components/gift-sheet";
 import { EmptyState, GridSkeleton, ListSkeleton } from "@/components/page-parts";
@@ -45,6 +46,7 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
   const isOwn = me.id === profile.id;
   const [reportOpen, setReportOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [connections, setConnections] = useState<"followers" | "following" | null>(null);
   const canGift = !isOwn && profile.is_creator && !profile.is_sample;
   const member = isActiveMember(profile);
 
@@ -55,9 +57,9 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
   const posts = useQuery(userPostsQuery(profile.id));
   const saved = useQuery({ ...savedQuery, enabled: isOwn });
 
-  const stats = [
-    { label: "Followers", value: profile.followers_count },
-    { label: "Following", value: profile.following_count },
+  const stats: { label: string; value: number; list?: "followers" | "following" }[] = [
+    { label: "Followers", value: profile.followers_count, list: "followers" },
+    { label: "Following", value: profile.following_count, list: "following" },
     { label: "Views", value: totalViews },
   ];
 
@@ -168,12 +170,23 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
         </div>
 
         <dl className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-card p-3 text-center">
-          {stats.map((stat) => (
-            <div key={stat.label}>
-              <dd className="font-display text-lg font-bold">{formatCount(stat.value)}</dd>
-              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-            </div>
-          ))}
+          {stats.map((stat) => {
+            const list = stat.list;
+            return (
+              <div key={stat.label} className="relative rounded-xl transition-colors has-[button]:hover:bg-accent">
+                <dd className="font-display text-lg font-bold">{formatCount(stat.value)}</dd>
+                <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+                {list ? (
+                  <button
+                    type="button"
+                    className="absolute inset-0 cursor-pointer rounded-xl"
+                    aria-label={`See ${stat.label.toLowerCase()}`}
+                    onClick={() => setConnections(list)}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
         </dl>
 
         <Tabs defaultValue="videos" className="mt-5">
@@ -242,6 +255,12 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
         </Tabs>
       </div>
 
+      <ConnectionsDialog
+        profileId={profile.id}
+        name={profile.display_name || `@${profile.username ?? "member"}`}
+        list={connections}
+        onListChange={setConnections}
+      />
       <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="user" targetId={profile.id} />
       {canGift ? (
         <GiftSheet
