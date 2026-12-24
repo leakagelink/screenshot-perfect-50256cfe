@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ImagePicker, InterestChips } from "@/components/image-picker";
 import { Page, PageTitle } from "@/components/page-parts";
+import { SettingsExtras } from "@/components/settings-extras";
 import { useTheme } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -223,6 +224,8 @@ function Settings() {
           </Button>
         </div>
       </Card>
+
+      <SettingsExtras />
 
       <Card title="Account">
         <div className="flex flex-wrap gap-3">

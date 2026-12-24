@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarClock, Check, ThumbsUp } from "lucide-react";
+import { CalendarClock, Check, ThumbsUp, Trophy } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
 import { pageMeta } from "@/lib/head";
-import { PREVIEW_AMAS, PREVIEW_POLLS, PREVIEW_QUESTIONS, type PreviewPerson, type PreviewPoll } from "@/lib/preview-data";
+import {
+  PREVIEW_AMAS,
+  PREVIEW_CHALLENGES,
+  PREVIEW_POLLS,
+  PREVIEW_QUESTIONS,
+  type PreviewChallenge,
+  type PreviewPerson,
+  type PreviewPoll,
+} from "@/lib/preview-data";
 import { formatCount } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +25,7 @@ const TABS = [
   { id: "polls", label: "Polls" },
   { id: "questions", label: "Q&A" },
   { id: "ama", label: "Ask me anything" },
+  { id: "challenges", label: "Challenges" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -25,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/_app/community")({
     const tab = TABS.find((item) => item.id === search["tab"])?.id;
     return tab && tab !== "polls" ? { tab } : {};
   },
-  head: () => pageMeta("Community", "Vote in creator polls, ask questions and join ask-me-anything sessions."),
+  head: () => pageMeta("Community", "Vote in creator polls and challenges, ask questions and join ask-me-anything sessions."),
   component: Community,
 });
 
@@ -35,20 +44,20 @@ function Community() {
     <Page>
       <PageTitle title="Community" />
       <PreviewNotice text="Sample preview: polls, questions and sessions here are examples. Votes and questions are not saved yet." />
-      <div className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 text-sm">
+      <div className="no-scrollbar mb-5 flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 text-sm">
         {TABS.map((item) => (
           <Link
             key={item.id}
             to="."
             from={Route.fullPath}
             search={item.id === "polls" ? {} : { tab: item.id }}
-            className={cn("truncate rounded-lg px-1 py-1.5 text-center", tab === item.id ? "bg-background font-semibold shadow-xs" : "text-muted-foreground")}
+            className={cn("shrink-0 grow rounded-lg px-3 py-1.5 text-center whitespace-nowrap", tab === item.id ? "bg-background font-semibold shadow-xs" : "text-muted-foreground")}
           >
             {item.label}
           </Link>
         ))}
       </div>
-      {tab === "polls" ? <Polls /> : tab === "questions" ? <Questions /> : <Amas />}
+      {tab === "polls" ? <Polls /> : tab === "questions" ? <Questions /> : tab === "ama" ? <Amas /> : <Challenges />}
     </Page>
   );
 }
@@ -199,5 +208,65 @@ function Amas() {
         );
       })}
     </ul>
+  );
+}
+
+function Challenges() {
+  const [votes, setVotes] = useState<Record<string, string>>({});
+  return (
+    <ul className="space-y-3">
+      {PREVIEW_CHALLENGES.map((challenge) => (
+        <ChallengeCard
+          key={challenge.id}
+          challenge={challenge}
+          choice={votes[challenge.id] ?? null}
+          onVote={(entry) => setVotes((map) => ({ ...map, [challenge.id]: entry }))}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function ChallengeCard({ challenge, choice, onVote }: { challenge: PreviewChallenge; choice: string | null; onVote: (entry: string) => void }) {
+  const ranked = challenge.entries
+    .map((entry) => ({ ...entry, votes: entry.votes + (choice === entry.id ? 1 : 0) }))
+    .sort((a, b) => b.votes - a.votes);
+  return (
+    <li className="rounded-2xl border border-border bg-card p-4">
+      <Byline person={challenge.host} note={challenge.ends} />
+      <h2 className="mt-3 font-semibold">{challenge.title}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{challenge.text}</p>
+      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
+        <Trophy className="size-3.5" /> Prize: {challenge.prize}
+      </p>
+      <h3 className="mt-4 text-xs font-semibold text-muted-foreground">{challenge.finished ? "Final results" : "Entries so far"}</h3>
+      <ol className="mt-2 space-y-2">
+        {ranked.map((entry, index) => (
+          <li key={entry.id} className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border px-3 py-2">
+            <span className={cn("w-5 text-center text-sm font-bold", index === 0 ? "text-primary" : "text-muted-foreground")}>{index + 1}</span>
+            <UserAvatar person={entry.person} className="size-8" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium">{entry.title}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                @{entry.person.username} · {formatCount(entry.votes)} votes
+              </span>
+            </span>
+            {challenge.finished ? (
+              index === 0 ? <span className="text-xs font-semibold text-primary">Winner</span> : <span />
+            ) : (
+              <Button
+                size="sm"
+                className="rounded-full"
+                variant={choice === entry.id ? "default" : "secondary"}
+                disabled={choice !== null}
+                onClick={() => onVote(entry.id)}
+              >
+                {choice === entry.id ? "Voted" : "Vote"}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </li>
   );
 }

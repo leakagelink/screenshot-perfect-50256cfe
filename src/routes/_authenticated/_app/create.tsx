@@ -4,6 +4,7 @@ import { HelpCircle, ImagePlus, ListChecks, Type, Upload, Users, Video, X } from
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CollabVideoForm, PollForm, QaForm } from "@/components/create-extras";
 import { Page, PageTitle } from "@/components/page-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,17 +17,18 @@ import { fileExtension, uploadMedia } from "@/lib/media";
 import { extractHashtags, MAX_IMAGE_BYTES, MAX_POST_IMAGES, MAX_VIDEO_BYTES } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
-type Kind = "video" | "photo" | "text";
+type Kind = "video" | "photo" | "text" | "poll" | "qa" | "collab";
+const EXTRA_KINDS = ["photo", "text", "poll", "qa", "collab"] as const;
 
 export const Route = createFileRoute("/_authenticated/_app/create")({
-  validateSearch: (search: Record<string, unknown>): { type?: "photo" | "text" } => {
-    const type = search["type"];
-    return type === "photo" || type === "text" ? { type } : {};
+  validateSearch: (search: Record<string, unknown>): { type?: Exclude<Kind, "video"> } => {
+    const type = EXTRA_KINDS.find((item) => item === search["type"]);
+    return type ? { type } : {};
   },
   head: () => ({
     meta: [
       { title: `Create — ${DEFAULT_BRAND}` },
-      { name: "description", content: "Upload a short video, share photos or write a post." },
+      { name: "description", content: "Upload a short video, share photos, write a post or start a poll." },
       { property: "og:title", content: `Create — ${DEFAULT_BRAND}` },
       { property: "og:description", content: "Upload a short video, share photos or write a post." },
       { property: "og:type", content: "website" },
@@ -40,12 +42,9 @@ const KINDS: { id: Kind; label: string; icon: typeof Video }[] = [
   { id: "video", label: "Video", icon: Video },
   { id: "photo", label: "Photos", icon: ImagePlus },
   { id: "text", label: "Text", icon: Type },
-];
-
-const LATER = [
-  { label: "Poll", icon: ListChecks },
-  { label: "Q&A", icon: HelpCircle },
-  { label: "Collaboration video", icon: Users },
+  { id: "poll", label: "Poll", icon: ListChecks },
+  { id: "qa", label: "Q&A", icon: HelpCircle },
+  { id: "collab", label: "Collab video", icon: Users },
 ];
 
 function Create() {
@@ -65,7 +64,7 @@ function Create() {
             search={item.id === "video" ? {} : { type: item.id }}
             aria-current={item.id === kind ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card px-2 py-4 text-sm font-medium text-muted-foreground transition-colors",
+              "flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card px-2 py-4 text-center text-sm font-medium text-muted-foreground transition-colors",
               item.id === kind && "border-transparent bg-brand-gradient text-primary-foreground shadow-glow",
             )}
           >
@@ -82,26 +81,16 @@ function Create() {
           </p>
         ) : kind === "video" ? (
           <VideoForm userId={me.id} />
+        ) : kind === "poll" ? (
+          <PollForm />
+        ) : kind === "qa" ? (
+          <QaForm />
+        ) : kind === "collab" ? (
+          <CollabVideoForm />
         ) : (
           <PostForm key={kind} userId={me.id} kind={kind} />
         )}
       </div>
-
-      <section className="mt-10">
-        <h2 className="text-sm font-semibold text-muted-foreground">Coming in a later phase</h2>
-        <ul className="mt-3 grid grid-cols-3 gap-2">
-          {LATER.map((item) => (
-            <li
-              key={item.label}
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border px-2 py-4 text-center text-xs text-muted-foreground"
-            >
-              <item.icon className="size-5" />
-              {item.label}
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase">Not yet</span>
-            </li>
-          ))}
-        </ul>
-      </section>
     </Page>
   );
 }

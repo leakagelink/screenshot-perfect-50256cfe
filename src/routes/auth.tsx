@@ -1,10 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { MailCheck } from "lucide-react";
+import { MailCheck, Smartphone } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { BrandLockup } from "@/components/brand-mark";
 import { GoogleButton } from "@/components/google-button";
+import { LegalLinks } from "@/components/legal-page";
+import { PhoneSignIn } from "@/components/phone-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signin" | "signup" | "forgot";
+type Mode = "signin" | "signup" | "forgot" | "phone";
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -115,6 +117,8 @@ function AuthPage() {
                 Back to sign in
               </Button>
             </div>
+          ) : mode === "phone" ? (
+            <PhoneSignIn onBack={() => setMode("signin")} />
           ) : (
             <>
               <h1 className="text-2xl font-bold">{title}</h1>
@@ -179,9 +183,15 @@ function AuthPage() {
                     <span className="h-px flex-1 bg-border" />
                   </div>
                   <GoogleButton onClick={() => void google()} disabled={busy} />
-                  <p className="mt-3 text-center text-xs text-muted-foreground">
-                    Phone number sign-in is not set up yet.
-                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="mt-3 h-11 w-full rounded-full"
+                    disabled={busy}
+                    onClick={() => setMode("phone")}
+                  >
+                    <Smartphone /> Continue with phone number
+                  </Button>
                 </>
               ) : null}
 
@@ -198,6 +208,8 @@ function AuthPage() {
             </>
           )}
         </div>
+        <p className="mt-5 text-center text-xs text-muted-foreground">By continuing you agree to our policies.</p>
+        <LegalLinks className="mt-2 justify-center" />
       </div>
     </div>
   );

@@ -7,11 +7,11 @@ import { PreviewNotice } from "@/components/preview-notice";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { pageMeta } from "@/lib/head";
-import { PREVIEW_BADGES, PREVIEW_MISSIONS, PREVIEW_STREAK, type PreviewMission } from "@/lib/preview-data";
+import { PREVIEW_BADGES, PREVIEW_MISSIONS, PREVIEW_REWARD_HISTORY, PREVIEW_STREAK, type PreviewMission } from "@/lib/preview-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/_app/rewards")({
-  head: () => pageMeta("Rewards", "Daily and weekly missions, your streak and the badges you have earned."),
+  head: () => pageMeta("Rewards", "Daily, weekly and monthly missions, your streak, badges and reward history."),
   component: Rewards,
 });
 
@@ -19,6 +19,7 @@ function Rewards() {
   const [claimed, setClaimed] = useState<string[]>([]);
   const daily = PREVIEW_MISSIONS.filter((mission) => mission.period === "daily");
   const weekly = PREVIEW_MISSIONS.filter((mission) => mission.period === "weekly");
+  const monthly = PREVIEW_MISSIONS.filter((mission) => mission.period === "monthly");
   const claim = (id: string) => setClaimed((list) => [...list, id]);
 
   return (
@@ -63,6 +64,7 @@ function Rewards() {
 
       <MissionList title="Daily missions" note="Resets at midnight" missions={daily} claimed={claimed} onClaim={claim} />
       <MissionList title="Weekly missions" note="Resets on Monday" missions={weekly} claimed={claimed} onClaim={claim} />
+      <MissionList title="Monthly challenges" note="Resets on the 1st" missions={monthly} claimed={claimed} onClaim={claim} />
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-bold">Badges</h2>
@@ -82,6 +84,25 @@ function Rewards() {
               </span>
               <p className="mt-2 text-sm font-semibold">{badge.name}</p>
               <p className="text-xs text-muted-foreground">{badge.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-lg font-bold">Reward history</h2>
+        <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+          {PREVIEW_REWARD_HISTORY.map((item) => (
+            <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{item.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {item.kind} · {item.when}
+                </span>
+              </span>
+              <span className="flex items-center gap-1 text-sm font-semibold">
+                <Coins className="size-3.5 text-primary" /> +{item.coins}
+              </span>
             </li>
           ))}
         </ul>

@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, MessageCircle, Send, X } from "lucide-react";
+import { ArrowLeft, BellOff, Check, CheckCheck, Flag, ImagePlus, MessageCircle, Mic, MoreVertical, Send, ShieldBan, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 import { EmptyState, Page, PageTitle } from "@/components/page-parts";
 import { PersonLink, PreviewNotice } from "@/components/preview-notice";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
 import { pageMeta } from "@/lib/head";
-import { PREVIEW_CHATS, type PreviewChat } from "@/lib/preview-data";
+import { PREVIEW_CHATS, type PreviewChat, type PreviewMessage } from "@/lib/preview-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/_app/chat")({
@@ -99,7 +101,7 @@ function Chat() {
                           {chat.person.is_verified ? <VerifiedBadge /> : null}
                         </span>
                         <span className={cn("block truncate text-sm", chat.unread ? "font-medium text-foreground" : "text-muted-foreground")}>
-                          {last ? `${last.mine ? "You: " : ""}${last.text}` : "No messages yet"}
+                          {last ? `${last.mine ? "You: " : ""}${last.text || (last.image ? "Photo" : "Voice note")}` : "No messages yet"}
                         </span>
                       </span>
                       <span className="flex flex-col items-end gap-1">
@@ -123,10 +125,10 @@ function Chat() {
             key={active.id}
             chat={active}
             onBack={close}
-            onSend={(text) =>
+            onAdd={(message) =>
               update(active.id, (chat) => ({
                 ...chat,
-                messages: [...chat.messages, { id: `me-${chat.messages.length + 1}`, mine: true, text, time: "Now" }],
+                messages: [...chat.messages, { ...message, id: `new-${chat.messages.length + 1}`, time: "Now" }],
               }))
             }
             onAccept={() => {
@@ -148,60 +150,106 @@ function Chat() {
   );
 }
 
+type NewMessage = Omit<PreviewMessage, "id" | "time">;
+
 function Thread({
   chat,
   onBack,
-  onSend,
+  onAdd,
   onAccept,
   onDecline,
 }: {
   chat: PreviewChat;
   onBack: () => void;
-  onSend: (text: string) => void;
+  onAdd: (message: NewMessage) => void;
   onAccept: () => void;
   onDecline: () => void;
 }) {
   const [text, setText] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [recording, setRecording] = useState<number | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const replyTimer = useRef<number | null>(null);
   const count = chat.messages.length;
+  const lastTheirs = chat.messages.findLastIndex((message) => !message.mine);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [count]);
+  }, [count, typing]);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (recording === null) return;
+    const tick = window.setInterval(() => setRecording((seconds) => (seconds === null ? null : seconds + 1)), 1000);
+    return () => window.clearInterval(tick);
+  }, [recording === null]);
+
+  const send = (message: NewMessage) => {
+    onAdd(message);
+    setTyping(true);
+    if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
+    replyTimer.current = window.setTimeout(() => {
+      setTyping(false);
+      onAdd({ mine: false, text: "This is a sample reply. Real replies arrive once chat is switched on." });
+    }, 1800);
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const clean = text.trim();
     if (!clean) return;
-    onSend(clean);
+    send({ mine: true, text: clean });
     setText("");
   };
+
+  const sample = (what: string) => toast("Sample only", { description: `${what} isn't switched on yet.` });
 
   return (
     <section
       aria-label={`Conversation with ${chat.person.display_name}`}
       className="flex h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card md:h-[calc(100dvh-3rem)] lg:h-[calc(100dvh-12rem)]"
     >
-      <header className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 border-b border-border p-3">
+      <header className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border p-3 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={onBack} aria-label="Back to conversations">
           <ArrowLeft />
         </Button>
-        <UserAvatar person={chat.person} className="lg:col-start-1" />
+        <UserAvatar person={chat.person} />
         <div className="min-w-0">
-          <PersonLink person={chat.person}
-            className="flex items-center gap-1 font-semibold hover:underline"
-          >
+          <PersonLink person={chat.person} className="flex items-center gap-1 font-semibold hover:underline">
             <span className="truncate">{chat.person.display_name}</span>
             {chat.person.is_verified ? <VerifiedBadge /> : null}
           </PersonLink>
           <p className="truncate text-xs text-muted-foreground">
-            {chat.online ? "Online now" : `@${chat.person.username}`}
+            {typing ? "typing…" : chat.online ? "Online now" : `@${chat.person.username}`}
           </p>
         </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Conversation options">
+              <MoreVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => sample("Muting a conversation")}>
+              <BellOff /> Mute
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => sample("Blocking from chat")}>
+              <ShieldBan /> Block
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => sample("Reporting a conversation")}>
+              <Flag /> Report
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <div className="flex-1 space-y-2 overflow-y-auto p-4" aria-live="polite">
-        {chat.messages.map((message) => (
+        {chat.messages.map((message, index) => (
           <div key={message.id} className={cn("flex", message.mine ? "justify-end" : "justify-start")}>
             <div
               className={cn(
@@ -209,13 +257,41 @@ function Thread({
                 message.mine ? "rounded-br-md bg-brand-gradient text-primary-foreground" : "rounded-bl-md bg-secondary text-secondary-foreground",
               )}
             >
-              <p className="break-words whitespace-pre-wrap">{message.text}</p>
-              <p className={cn("mt-0.5 text-[10px]", message.mine ? "text-primary-foreground/75" : "text-muted-foreground")}>
+              {message.image ? (
+                <img src={message.image} alt="Photo you attached" className="mb-1 max-h-56 rounded-xl object-cover" />
+              ) : null}
+              {message.voice ? (
+                <p className="flex items-center gap-2">
+                  <Mic className="size-4 shrink-0" />
+                  <span className="h-1 w-24 rounded-full bg-current opacity-50" aria-hidden />
+                  <span>Voice note · {message.voice}</span>
+                </p>
+              ) : null}
+              {message.text ? <p className="break-words whitespace-pre-wrap">{message.text}</p> : null}
+              <p className={cn("mt-0.5 flex items-center gap-1 text-[10px]", message.mine ? "justify-end text-primary-foreground/75" : "text-muted-foreground")}>
                 {message.time}
+                {message.mine ? (
+                  index < lastTheirs ? (
+                    <>
+                      <CheckCheck className="size-3" /> Seen
+                    </>
+                  ) : (
+                    <>
+                      <Check className="size-3" /> Sent
+                    </>
+                  )
+                ) : null}
               </p>
             </div>
           </div>
         ))}
+        {typing ? (
+          <div className="flex justify-start">
+            <p className="rounded-2xl rounded-bl-md bg-secondary px-3.5 py-2 text-sm text-muted-foreground">
+              {chat.person.display_name} is typing…
+            </p>
+          </div>
+        ) : null}
         <div ref={end} />
       </div>
 
@@ -233,8 +309,47 @@ function Thread({
             </Button>
           </div>
         </div>
+      ) : recording !== null ? (
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-border p-3">
+          <Button variant="ghost" size="icon" aria-label="Discard voice note" onClick={() => setRecording(null)}>
+            <Trash2 />
+          </Button>
+          <p className="flex items-center gap-2 text-sm" role="status">
+            <span className="size-2.5 animate-pulse rounded-full bg-destructive" aria-hidden />
+            Recording voice note · 0:{String(Math.min(recording, 59)).padStart(2, "0")}
+          </p>
+          <Button
+            size="icon"
+            className="rounded-full bg-brand-gradient"
+            aria-label="Send voice note"
+            onClick={() => {
+              send({ mine: true, text: "", voice: `0:${String(Math.max(1, Math.min(recording, 59))).padStart(2, "0")}` });
+              setRecording(null);
+            }}
+          >
+            <Send />
+          </Button>
+        </div>
       ) : (
-        <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t border-border p-3">
+        <form onSubmit={submit} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-border p-3">
+          <label
+            htmlFor="chat-photo"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <ImagePlus className="size-5" />
+            <span className="sr-only">Attach a photo</span>
+          </label>
+          <input
+            id="chat-photo"
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) send({ mine: true, text: "", image: URL.createObjectURL(file) });
+            }}
+          />
           <Input
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -243,9 +358,15 @@ function Thread({
             maxLength={1000}
             className="rounded-full"
           />
-          <Button type="submit" size="icon" className="rounded-full bg-brand-gradient" disabled={!text.trim()} aria-label="Send message">
-            <Send />
-          </Button>
+          {text.trim() ? (
+            <Button type="submit" size="icon" className="rounded-full bg-brand-gradient" aria-label="Send message">
+              <Send />
+            </Button>
+          ) : (
+            <Button type="button" size="icon" variant="secondary" className="rounded-full" aria-label="Record a voice note" onClick={() => setRecording(0)}>
+              <Mic />
+            </Button>
+          )}
         </form>
       )}
     </section>

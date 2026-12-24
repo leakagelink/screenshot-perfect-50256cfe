@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import heroImage from "@/assets/samples/sample-thumb1.jpg.asset.json";
 import { BrandLockup } from "@/components/brand-mark";
+import { LegalLinks } from "@/components/legal-page";
 import { Button } from "@/components/ui/button";
 import { useBrand } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,6 +107,9 @@ function Landing() {
           </div>
         </div>
       </main>
+      <footer className="relative mx-auto max-w-6xl border-t border-border px-5 py-6">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }
