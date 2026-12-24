@@ -171,7 +171,8 @@ function Thread({
   const end = useRef<HTMLDivElement>(null);
   const replyTimer = useRef<number | null>(null);
   const count = chat.messages.length;
-  const lastTheirs = chat.messages.findLastIndex((message) => !message.mine);
+  const lastTheirs = chat.messages.reduce((last, message, index) => (message.mine ? last : index), -1);
+  const isRecording = recording !== null;
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -184,10 +185,10 @@ function Thread({
   }, []);
 
   useEffect(() => {
-    if (recording === null) return;
+    if (!isRecording) return;
     const tick = window.setInterval(() => setRecording((seconds) => (seconds === null ? null : seconds + 1)), 1000);
     return () => window.clearInterval(tick);
-  }, [recording === null]);
+  }, [isRecording]);
 
   const send = (message: NewMessage) => {
     onAdd(message);

@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { toast } from "sonner";
 
+import { StudioInsights } from "@/components/studio-insights";
 import { EmptyState, ListSkeleton, Page, PageTitle, RouteError, RouteNotFound } from "@/components/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -184,6 +185,7 @@ function StudioDashboard() {
       <Monetization />
       <Withdrawals coinValue={coinValue} minCoins={settings.data?.minWithdrawalCoins ?? 0} available={wallet.data?.earnings_available ?? 0} />
       <VideoReport />
+      <StudioInsights />
     </Page>
   );
 }

@@ -30,4 +30,10 @@ Calling service credentials are absent: real media calls and production room cle
   Notifications, Rewards (missions, streak, badges), Leaderboard, Collabs, Community (polls, Q&A, AMA), More hub and the
   Duet/remix sheet are built and labelled "Sample preview". Still to do: saved data, real-time delivery, real mission
   progress and coin rewards (through `_ledger()`), real rankings, duet/remix recording, admin controls for these.
+- Screens added on sample content (owner asked for the remaining UI, no backend): Poll / Q&A / Collab video forms in
+  Create, chat photo, voice note, typing, read receipts and menu, Settings notifications / privacy / blocked people /
+  help, monthly challenges and reward history, community challenges, My collabs (requests, deliverables, disputes),
+  Studio audience insights, phone sign-in screens, admin Growth and Collabs tabs and extra admin settings groups. All
+  need saved data before they do anything real. Followers / Following lists are real.
+- Terms, Privacy and Community guidelines pages hold draft text that the owner (or a lawyer) must review before launch.
 - Phase 5 – Production hardening: security audit, video streaming optimisation, payment verification, fraud detection, push notifications (Firebase).

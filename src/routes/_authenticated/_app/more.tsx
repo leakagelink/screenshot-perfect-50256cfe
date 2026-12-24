@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, ChevronRight, Handshake, MessagesSquare, Phone, Settings, Target, Trophy, Wallet } from "lucide-react";
 
+import { LegalLinks } from "@/components/legal-page";
 import { Page, PageTitle } from "@/components/page-parts";
 import { pageMeta } from "@/lib/head";
 
@@ -12,7 +13,7 @@ const LINKS = [
   { to: "/community", label: "Community", text: "Polls, Q&A and ask-me-anything", icon: MessagesSquare },
   { to: "/wallet", label: "Wallet", text: "Coins, gifts and purchases", icon: Wallet },
   { to: "/calls", label: "Calls", text: "Call history and settings", icon: Phone },
-  { to: "/settings", label: "Settings", text: "Profile, theme and account", icon: Settings },
+  { to: "/settings", label: "Settings", text: "Profile, alerts, privacy and help", icon: Settings },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/_app/more")({
@@ -43,6 +44,7 @@ function More() {
           </li>
         ))}
       </ul>
+      <LegalLinks className="mt-6 justify-center" />
     </Page>
   );
 }

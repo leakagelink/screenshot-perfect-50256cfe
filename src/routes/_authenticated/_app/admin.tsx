@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { MONEY_SECTIONS, MoneyTab, type MoneySection } from "@/components/admin-money";
+import { CollabsAdminTab, GrowthTab, SettingsPreview } from "@/components/admin-preview";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState, ListSkeleton, RouteError } from "@/components/page-parts";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +32,9 @@ import { DEFAULT_BRAND } from "@/lib/brand";
 import { formatCount, timeAgo } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
-type Tab = "overview" | "users" | "content" | "reports" | "money" | "calls" | "settings";
+type Tab = "overview" | "users" | "content" | "reports" | "money" | "calls" | "growth" | "collabs" | "settings";
+const ADMIN_ONLY: Tab[] = ["users", "money", "calls", "growth", "collabs", "settings"];
+const PLAIN_TABS = ["users", "content", "reports", "calls", "growth", "collabs", "settings"] as const;
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "users", label: "Users" },
@@ -39,6 +42,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "reports", label: "Reports" },
   { id: "money", label: "Money" },
   { id: "calls", label: "Calls" },
+  { id: "growth", label: "Growth" },
+  { id: "collabs", label: "Collabs" },
   { id: "settings", label: "Settings" },
 ];
 
@@ -48,7 +53,8 @@ export const Route = createFileRoute("/_authenticated/_app/admin")({
     const tab = search["tab"];
     const section = MONEY_SECTIONS.find((item) => item.id === search["section"] && item.id !== "overview")?.id;
     if (tab === "money") return section ? { tab, section } : { tab };
-    return tab === "users" || tab === "content" || tab === "reports" || tab === "calls" || tab === "settings" ? { tab } : {};
+    const plain = PLAIN_TABS.find((item) => item === tab);
+    return plain ? { tab: plain } : {};
   },
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
@@ -74,7 +80,7 @@ function Admin() {
   const { tab, section } = Route.useSearch();
   const current: Tab = tab ?? "overview";
   const admin = isAdmin(me);
-  const tabs = TABS.filter((item) => admin || (item.id !== "users" && item.id !== "settings" && item.id !== "money" && item.id !== "calls"));
+  const tabs = TABS.filter((item) => admin || !ADMIN_ONLY.includes(item.id));
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pt-5 pb-8">
@@ -105,6 +111,8 @@ function Admin() {
         {current === "reports" ? <ReportsTab /> : null}
         {current === "money" && admin ? <MoneyTab section={section ?? "overview"} /> : null}
         {current === "calls" && admin ? <CallsTab /> : null}
+        {current === "growth" && admin ? <GrowthTab /> : null}
+        {current === "collabs" && admin ? <CollabsAdminTab /> : null}
         {current === "settings" && admin ? <SettingsTab /> : null}
       </div>
     </div>
@@ -579,6 +587,8 @@ function SettingsForm({
           </Button>
         </form>
       </section>
+
+      <SettingsPreview />
     </div>
   );
 }

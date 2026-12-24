@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- All signed-in screens live under `src/routes/_authenticated/_app/` (shell with navigation); only `/`, `/auth` and `/reset-password` are public. Why: every table policy is `TO authenticated`, so nothing renders for signed-out visitors.
+- All signed-in screens live under `src/routes/_authenticated/_app/` (shell with navigation); only `/`, `/auth`, `/reset-password` and the policy pages (`/terms`, `/privacy`, `/guidelines`, static text, no data) are public. Why: every table policy is `TO authenticated`, so nothing renders for signed-out visitors.
 - Data access goes through `src/lib/api.ts` with the browser client so RLS decides access; privileged changes (admin actions, onboarding, view counting, counters) are Postgres functions or triggers, never client-side math. Why: members must not be able to edit counts, roles, status or settings.
 - Tables use column-level INSERT/UPDATE grants; add a new user-writable column to the grant in the same migration. Why: without it the write fails with "permission denied".
 - Uploaded media sits in the private `media` bucket; rows store `storage:media/<path>` and every query result passes through `signMedia()` before rendering. Why: the workspace blocks public buckets.

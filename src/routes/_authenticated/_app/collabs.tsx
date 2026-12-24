@@ -1,22 +1,34 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Handshake, Plus, Users } from "lucide-react";
+import { AlertTriangle, Check, Clock, Handshake, Plus, Users, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, Page, PageTitle } from "@/components/page-parts";
 import { PersonLink, PreviewNotice } from "@/components/preview-notice";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
 import { pageMeta } from "@/lib/head";
-import { COLLAB_TYPES, PREVIEW_COLLABS, type CollabType, type PreviewCollab } from "@/lib/preview-data";
+import {
+  COLLAB_TYPES,
+  PREVIEW_ACTIVE_COLLABS,
+  PREVIEW_COLLAB_REQUESTS,
+  PREVIEW_COLLABS,
+  PREVIEW_MY_APPLICATIONS,
+  type CollabType,
+  type PreviewActiveCollab,
+  type PreviewCollab,
+} from "@/lib/preview-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/_app/collabs")({
-  validateSearch: (search: Record<string, unknown>): { type?: CollabType } => {
+  validateSearch: (search: Record<string, unknown>): { type?: CollabType; view?: "mine" } => {
+    if (search["view"] === "mine") return { view: "mine" };
     const type = COLLAB_TYPES.find((item) => item === search["type"]);
     return type ? { type } : {};
   },
@@ -25,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/_app/collabs")({
 });
 
 function Collabs() {
-  const { type } = Route.useSearch();
+  const { type, view } = Route.useSearch();
   const [applied, setApplied] = useState<string[]>([]);
   const [applyTo, setApplyTo] = useState<PreviewCollab | null>(null);
   const [postOpen, setPostOpen] = useState(false);
@@ -43,7 +55,28 @@ function Collabs() {
       />
       <PreviewNotice text="Sample preview: these collab listings are examples. Applications and new listings are not sent or saved yet." />
 
-      <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto text-sm">
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 text-sm">
+        <Link
+          to="."
+          from={Route.fullPath}
+          search={{}}
+          className={cn("rounded-lg py-1.5 text-center", view ? "text-muted-foreground" : "bg-background font-semibold shadow-xs")}
+        >
+          Browse
+        </Link>
+        <Link
+          to="."
+          from={Route.fullPath}
+          search={{ view: "mine" }}
+          className={cn("rounded-lg py-1.5 text-center", view ? "bg-background font-semibold shadow-xs" : "text-muted-foreground")}
+        >
+          My collabs
+        </Link>
+      </div>
+
+      {view === "mine" ? <MyCollabs /> : null}
+
+      <div className={cn("no-scrollbar mb-4 flex gap-2 overflow-x-auto text-sm", view && "hidden")}>
         <Link
           to="."
           from={Route.fullPath}
@@ -68,7 +101,7 @@ function Collabs() {
         ))}
       </div>
 
-      {shown.length === 0 ? (
+      {view === "mine" ? null : shown.length === 0 ? (
         <EmptyState icon={Handshake} title="Nothing here yet" text="No open collabs of this kind right now." />
       ) : (
         <ul className="space-y-3">
@@ -176,5 +209,149 @@ function Collabs() {
         </DialogContent>
       </Dialog>
     </Page>
+  );
+}
+
+const APPLICATION_STYLE: Record<string, "secondary" | "outline" | "destructive"> = {
+  Waiting: "outline",
+  Accepted: "secondary",
+  Declined: "destructive",
+};
+
+function MyCollabs() {
+  const [requests, setRequests] = useState(PREVIEW_COLLAB_REQUESTS);
+  const [dispute, setDispute] = useState<PreviewActiveCollab | null>(null);
+
+  const answer = (id: string, accepted: boolean) => {
+    setRequests((list) => list.filter((item) => item.id !== id));
+    toast("Sample only", { description: `The request was not really ${accepted ? "accepted" : "declined"}. Collabs aren't switched on yet.` });
+  };
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <h2 className="mb-3 text-lg font-bold">Requests to join your collabs</h2>
+        {requests.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">No requests waiting.</p>
+        ) : (
+          <ul className="space-y-3">
+            {requests.map((item) => (
+              <li key={item.id} className="rounded-2xl border border-border bg-card p-4">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                  <UserAvatar person={item.person} />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{item.person.display_name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      for “{item.listing}” · {item.time} ago
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm text-muted-foreground">{item.pitch}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button variant="secondary" size="sm" onClick={() => answer(item.id, false)}>
+                    <X /> Decline
+                  </Button>
+                  <Button size="sm" className="bg-brand-gradient" onClick={() => answer(item.id, true)}>
+                    <Check /> Accept
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">In progress</h2>
+        <ul className="space-y-3">
+          {PREVIEW_ACTIVE_COLLABS.map((item) => (
+            <ActiveCollab key={item.id} collab={item} onDispute={() => setDispute(item)} />
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">Your applications</h2>
+        <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+          {PREVIEW_MY_APPLICATIONS.map((item) => (
+            <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium">{item.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">by @{item.person.username}</span>
+              </span>
+              <Badge variant={APPLICATION_STYLE[item.status] ?? "outline"}>{item.status}</Badge>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Dialog open={dispute !== null} onOpenChange={(open) => (open ? null : setDispute(null))}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report a problem</DialogTitle>
+            <DialogDescription>{dispute?.title}</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(event: FormEvent) => {
+              event.preventDefault();
+              setDispute(null);
+              toast("Sample only", { description: "Your dispute was not sent. Collabs aren't switched on yet." });
+            }}
+          >
+            <Label htmlFor="dispute-text">What went wrong?</Label>
+            <Textarea id="dispute-text" required maxLength={500} rows={4} className="mt-2" placeholder="Explain what was agreed and what happened instead." />
+            <p className="mt-2 text-xs text-muted-foreground">An admin reviews disputes and decides what happens to any coins held for this collab.</p>
+            <DialogFooter className="mt-4">
+              <Button type="submit" variant="destructive">
+                Send to admin
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ActiveCollab({ collab, onDispute }: { collab: PreviewActiveCollab; onDispute: () => void }) {
+  const [done, setDone] = useState(() => collab.deliverables.filter((item) => item.done).map((item) => item.id));
+  return (
+    <li className="rounded-2xl border border-border bg-card p-4">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+        <UserAvatar person={collab.partner} />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{collab.title}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            with @{collab.partner.username} · {collab.due}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{collab.type}</span>
+      </div>
+      <p className="mt-3 text-xs font-semibold text-muted-foreground">
+        Deliverables · {done.length} of {collab.deliverables.length} done
+      </p>
+      <ul className="mt-2 space-y-2">
+        {collab.deliverables.map((item) => (
+          <li key={item.id} className="flex items-center gap-2.5 text-sm">
+            <Checkbox
+              id={`deliverable-${item.id}`}
+              checked={done.includes(item.id)}
+              onCheckedChange={(checked) =>
+                setDone((list) => (checked === true ? [...list, item.id] : list.filter((id) => id !== item.id)))
+              }
+            />
+            <Label htmlFor={`deliverable-${item.id}`} className="cursor-pointer font-normal">
+              {item.label}
+            </Label>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <p className="truncate text-xs text-muted-foreground">{collab.payout ? `Payout: ${collab.payout}` : "No payout agreed"}</p>
+        <Button variant="ghost" size="sm" className="text-destructive" onClick={onDispute}>
+          <AlertTriangle /> Report a problem
+        </Button>
+      </div>
+    </li>
   );
 }
