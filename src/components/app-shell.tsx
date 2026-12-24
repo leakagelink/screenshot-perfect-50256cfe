@@ -1,5 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Compass, Home, MessageCircle, Phone, Plus, ShieldCheck, User, Wallet } from "lucide-react";
+import {
+  BarChart3,
+  Bell,
+  Compass,
+  Handshake,
+  Home,
+  MessageCircle,
+  MessagesSquare,
+  Phone,
+  Plus,
+  ShieldCheck,
+  Target,
+  Trophy,
+  User,
+  Wallet,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BrandLockup, BrandMark } from "@/components/brand-mark";
@@ -16,6 +31,14 @@ const NAV = [
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
+const SIDE = [
+  { to: "/notifications", label: "Notifications", icon: Bell },
+  { to: "/rewards", label: "Rewards", icon: Target },
+  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+  { to: "/collabs", label: "Collabs", icon: Handshake },
+  { to: "/community", label: "Community", icon: MessagesSquare },
+] as const;
+
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const staff = isStaff(me);
@@ -27,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BrandMark className="lg:hidden" />
           <BrandLockup className="hidden lg:inline-flex" />
         </Link>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
+        <nav aria-label="Main" className="no-scrollbar flex flex-1 flex-col gap-1 overflow-y-auto">
           {NAV.map((item) => (
             <Link
               key={item.to}
@@ -57,6 +80,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Phone className="size-5 shrink-0" />
             <span className="hidden lg:inline">Calls</span>
           </Link>
+          {SIDE.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-label={item.label}
+              className="flex items-center justify-center gap-3 rounded-xl px-3 py-3 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground lg:justify-start"
+              activeProps={{ className: "bg-accent text-foreground font-semibold" }}
+            >
+              <item.icon className="size-5 shrink-0" />
+              <span className="hidden lg:inline">{item.label}</span>
+            </Link>
+          ))}
           {me.profile.is_creator ? (
             <Link
               to="/studio"

@@ -9,6 +9,7 @@ import {
   Grid3x3,
   MessageCircle,
   MoreHorizontal,
+  LayoutGrid,
   Phone,
   Settings,
   ShieldCheck,
@@ -96,6 +97,11 @@ export function ProfileView({ profile, totalViews }: { profile: Profile; totalVi
                 <Button asChild variant="secondary" size="icon" className="size-8 rounded-full">
                   <Link to="/wallet" aria-label="Wallet">
                     <Wallet />
+                  </Link>
+                </Button>
+                <Button asChild variant="secondary" size="icon" className="size-8 rounded-full">
+                  <Link to="/more" aria-label="More">
+                    <LayoutGrid />
                   </Link>
                 </Button>
                 <Button asChild variant="secondary" size="sm" className="rounded-full">

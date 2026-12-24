@@ -21,9 +21,12 @@ import { Route as AuthenticatedAppChatRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAppCreateRouteImport } from './routes/_authenticated/_app/create'
 import { Route as AuthenticatedAppExploreRouteImport } from './routes/_authenticated/_app/explore'
 import { Route as AuthenticatedAppHomeRouteImport } from './routes/_authenticated/_app/home'
+import { Route as AuthenticatedAppLeaderboardRouteImport } from './routes/_authenticated/_app/leaderboard'
 import { Route as AuthenticatedAppMembershipRouteImport } from './routes/_authenticated/_app/membership'
+import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/_app/notifications'
 import { Route as AuthenticatedAppPostsRouteImport } from './routes/_authenticated/_app/posts'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/_app/profile'
+import { Route as AuthenticatedAppRewardsRouteImport } from './routes/_authenticated/_app/rewards'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/_app/settings'
 import { Route as AuthenticatedAppStudioRouteImport } from './routes/_authenticated/_app/studio'
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/_app/wallet'
@@ -90,10 +93,22 @@ const AuthenticatedAppHomeRoute = AuthenticatedAppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppLeaderboardRoute =
+  AuthenticatedAppLeaderboardRouteImport.update({
+    id: '/leaderboard',
+    path: '/leaderboard',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppMembershipRoute =
   AuthenticatedAppMembershipRouteImport.update({
     id: '/membership',
     path: '/membership',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppNotificationsRoute =
+  AuthenticatedAppNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
 const AuthenticatedAppPostsRoute = AuthenticatedAppPostsRouteImport.update({
@@ -104,6 +119,11 @@ const AuthenticatedAppPostsRoute = AuthenticatedAppPostsRouteImport.update({
 const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppRewardsRoute = AuthenticatedAppRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
 const AuthenticatedAppSettingsRoute =
@@ -157,9 +177,12 @@ export interface FileRoutesByFullPath {
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
   '/home': typeof AuthenticatedAppHomeRoute
+  '/leaderboard': typeof AuthenticatedAppLeaderboardRoute
   '/membership': typeof AuthenticatedAppMembershipRoute
+  '/notifications': typeof AuthenticatedAppNotificationsRoute
   '/posts': typeof AuthenticatedAppPostsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
+  '/rewards': typeof AuthenticatedAppRewardsRoute
   '/settings': typeof AuthenticatedAppSettingsRoute
   '/studio': typeof AuthenticatedAppStudioRoute
   '/wallet': typeof AuthenticatedAppWalletRoute
@@ -179,9 +202,12 @@ export interface FileRoutesByTo {
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
   '/home': typeof AuthenticatedAppHomeRoute
+  '/leaderboard': typeof AuthenticatedAppLeaderboardRoute
   '/membership': typeof AuthenticatedAppMembershipRoute
+  '/notifications': typeof AuthenticatedAppNotificationsRoute
   '/posts': typeof AuthenticatedAppPostsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
+  '/rewards': typeof AuthenticatedAppRewardsRoute
   '/settings': typeof AuthenticatedAppSettingsRoute
   '/studio': typeof AuthenticatedAppStudioRoute
   '/wallet': typeof AuthenticatedAppWalletRoute
@@ -204,9 +230,12 @@ export interface FileRoutesById {
   '/_authenticated/_app/create': typeof AuthenticatedAppCreateRoute
   '/_authenticated/_app/explore': typeof AuthenticatedAppExploreRoute
   '/_authenticated/_app/home': typeof AuthenticatedAppHomeRoute
+  '/_authenticated/_app/leaderboard': typeof AuthenticatedAppLeaderboardRoute
   '/_authenticated/_app/membership': typeof AuthenticatedAppMembershipRoute
+  '/_authenticated/_app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/_authenticated/_app/posts': typeof AuthenticatedAppPostsRoute
   '/_authenticated/_app/profile': typeof AuthenticatedAppProfileRoute
+  '/_authenticated/_app/rewards': typeof AuthenticatedAppRewardsRoute
   '/_authenticated/_app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/_app/studio': typeof AuthenticatedAppStudioRoute
   '/_authenticated/_app/wallet': typeof AuthenticatedAppWalletRoute
@@ -228,9 +257,12 @@ export interface FileRouteTypes {
     | '/create'
     | '/explore'
     | '/home'
+    | '/leaderboard'
     | '/membership'
+    | '/notifications'
     | '/posts'
     | '/profile'
+    | '/rewards'
     | '/settings'
     | '/studio'
     | '/wallet'
@@ -250,9 +282,12 @@ export interface FileRouteTypes {
     | '/create'
     | '/explore'
     | '/home'
+    | '/leaderboard'
     | '/membership'
+    | '/notifications'
     | '/posts'
     | '/profile'
+    | '/rewards'
     | '/settings'
     | '/studio'
     | '/wallet'
@@ -274,9 +309,12 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/create'
     | '/_authenticated/_app/explore'
     | '/_authenticated/_app/home'
+    | '/_authenticated/_app/leaderboard'
     | '/_authenticated/_app/membership'
+    | '/_authenticated/_app/notifications'
     | '/_authenticated/_app/posts'
     | '/_authenticated/_app/profile'
+    | '/_authenticated/_app/rewards'
     | '/_authenticated/_app/settings'
     | '/_authenticated/_app/studio'
     | '/_authenticated/_app/wallet'
@@ -379,11 +417,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppHomeRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/leaderboard': {
+      id: '/_authenticated/_app/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof AuthenticatedAppLeaderboardRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/membership': {
       id: '/_authenticated/_app/membership'
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof AuthenticatedAppMembershipRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/notifications': {
+      id: '/_authenticated/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedAppNotificationsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/posts': {
@@ -398,6 +450,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/rewards': {
+      id: '/_authenticated/_app/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof AuthenticatedAppRewardsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/settings': {
@@ -459,9 +518,12 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppCreateRoute: typeof AuthenticatedAppCreateRoute
   AuthenticatedAppExploreRoute: typeof AuthenticatedAppExploreRoute
   AuthenticatedAppHomeRoute: typeof AuthenticatedAppHomeRoute
+  AuthenticatedAppLeaderboardRoute: typeof AuthenticatedAppLeaderboardRoute
   AuthenticatedAppMembershipRoute: typeof AuthenticatedAppMembershipRoute
+  AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
   AuthenticatedAppPostsRoute: typeof AuthenticatedAppPostsRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
+  AuthenticatedAppRewardsRoute: typeof AuthenticatedAppRewardsRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppStudioRoute: typeof AuthenticatedAppStudioRoute
   AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
@@ -478,9 +540,12 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppCreateRoute: AuthenticatedAppCreateRoute,
   AuthenticatedAppExploreRoute: AuthenticatedAppExploreRoute,
   AuthenticatedAppHomeRoute: AuthenticatedAppHomeRoute,
+  AuthenticatedAppLeaderboardRoute: AuthenticatedAppLeaderboardRoute,
   AuthenticatedAppMembershipRoute: AuthenticatedAppMembershipRoute,
+  AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
   AuthenticatedAppPostsRoute: AuthenticatedAppPostsRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
+  AuthenticatedAppRewardsRoute: AuthenticatedAppRewardsRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppStudioRoute: AuthenticatedAppStudioRoute,
   AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,

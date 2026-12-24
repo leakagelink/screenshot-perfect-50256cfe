@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import {
   Bookmark,
+  Columns2,
   Flag,
   Gift,
   Heart,
@@ -25,6 +26,7 @@ import { GiftSheet } from "@/components/gift-sheet";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { shareLink, useEngagement } from "@/components/engagement";
 import { useFollow } from "@/components/follow-button";
+import { RemixSheet } from "@/components/remix-sheet";
 import { ReportDialog } from "@/components/report-dialog";
 import { RichText } from "@/components/rich-text";
 import {
@@ -136,6 +138,7 @@ function VideoSlide({
   const [reportOpen, setReportOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [remixOpen, setRemixOpen] = useState(false);
   const [commentCount, setCommentCount] = useState(video.comments_count);
   const engagement = useEngagement(
     { videoId: video.id },
@@ -288,9 +291,14 @@ function VideoSlide({
                 <Trash2 /> Delete video
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem onSelect={() => setReportOpen(true)}>
-                <Flag /> Report video
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem onSelect={() => setRemixOpen(true)}>
+                  <Columns2 /> Duet or remix
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setReportOpen(true)}>
+                  <Flag /> Report video
+                </DropdownMenuItem>
+              </>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -339,6 +347,11 @@ function VideoSlide({
         onCountChange={(delta) => setCommentCount((count) => Math.max(0, count + delta))}
       />
       <ReportDialog open={reportOpen} onOpenChange={setReportOpen} targetType="video" targetId={video.id} />
+      <RemixSheet
+        open={remixOpen}
+        onOpenChange={setRemixOpen}
+        creatorName={video.author.display_name || `@${video.author.username ?? "creator"}`}
+      />
       {canGift ? (
         <GiftSheet
           open={giftOpen}
