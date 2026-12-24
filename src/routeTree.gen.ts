@@ -18,11 +18,14 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
 import { Route as AuthenticatedAppCallsRouteImport } from './routes/_authenticated/_app/calls'
 import { Route as AuthenticatedAppChatRouteImport } from './routes/_authenticated/_app/chat'
+import { Route as AuthenticatedAppCollabsRouteImport } from './routes/_authenticated/_app/collabs'
+import { Route as AuthenticatedAppCommunityRouteImport } from './routes/_authenticated/_app/community'
 import { Route as AuthenticatedAppCreateRouteImport } from './routes/_authenticated/_app/create'
 import { Route as AuthenticatedAppExploreRouteImport } from './routes/_authenticated/_app/explore'
 import { Route as AuthenticatedAppHomeRouteImport } from './routes/_authenticated/_app/home'
 import { Route as AuthenticatedAppLeaderboardRouteImport } from './routes/_authenticated/_app/leaderboard'
 import { Route as AuthenticatedAppMembershipRouteImport } from './routes/_authenticated/_app/membership'
+import { Route as AuthenticatedAppMoreRouteImport } from './routes/_authenticated/_app/more'
 import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/_app/notifications'
 import { Route as AuthenticatedAppPostsRouteImport } from './routes/_authenticated/_app/posts'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/_app/profile'
@@ -78,6 +81,17 @@ const AuthenticatedAppChatRoute = AuthenticatedAppChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppCollabsRoute = AuthenticatedAppCollabsRouteImport.update({
+  id: '/collabs',
+  path: '/collabs',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppCommunityRoute =
+  AuthenticatedAppCommunityRouteImport.update({
+    id: '/community',
+    path: '/community',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppCreateRoute = AuthenticatedAppCreateRouteImport.update({
   id: '/create',
   path: '/create',
@@ -105,6 +119,11 @@ const AuthenticatedAppMembershipRoute =
     path: '/membership',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppMoreRoute = AuthenticatedAppMoreRouteImport.update({
+  id: '/more',
+  path: '/more',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 const AuthenticatedAppNotificationsRoute =
   AuthenticatedAppNotificationsRouteImport.update({
     id: '/notifications',
@@ -174,11 +193,14 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAppAdminRoute
   '/calls': typeof AuthenticatedAppCallsRoute
   '/chat': typeof AuthenticatedAppChatRoute
+  '/collabs': typeof AuthenticatedAppCollabsRoute
+  '/community': typeof AuthenticatedAppCommunityRoute
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
   '/home': typeof AuthenticatedAppHomeRoute
   '/leaderboard': typeof AuthenticatedAppLeaderboardRoute
   '/membership': typeof AuthenticatedAppMembershipRoute
+  '/more': typeof AuthenticatedAppMoreRoute
   '/notifications': typeof AuthenticatedAppNotificationsRoute
   '/posts': typeof AuthenticatedAppPostsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
@@ -199,11 +221,14 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAppAdminRoute
   '/calls': typeof AuthenticatedAppCallsRoute
   '/chat': typeof AuthenticatedAppChatRoute
+  '/collabs': typeof AuthenticatedAppCollabsRoute
+  '/community': typeof AuthenticatedAppCommunityRoute
   '/create': typeof AuthenticatedAppCreateRoute
   '/explore': typeof AuthenticatedAppExploreRoute
   '/home': typeof AuthenticatedAppHomeRoute
   '/leaderboard': typeof AuthenticatedAppLeaderboardRoute
   '/membership': typeof AuthenticatedAppMembershipRoute
+  '/more': typeof AuthenticatedAppMoreRoute
   '/notifications': typeof AuthenticatedAppNotificationsRoute
   '/posts': typeof AuthenticatedAppPostsRoute
   '/profile': typeof AuthenticatedAppProfileRoute
@@ -227,11 +252,14 @@ export interface FileRoutesById {
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRoute
   '/_authenticated/_app/calls': typeof AuthenticatedAppCallsRoute
   '/_authenticated/_app/chat': typeof AuthenticatedAppChatRoute
+  '/_authenticated/_app/collabs': typeof AuthenticatedAppCollabsRoute
+  '/_authenticated/_app/community': typeof AuthenticatedAppCommunityRoute
   '/_authenticated/_app/create': typeof AuthenticatedAppCreateRoute
   '/_authenticated/_app/explore': typeof AuthenticatedAppExploreRoute
   '/_authenticated/_app/home': typeof AuthenticatedAppHomeRoute
   '/_authenticated/_app/leaderboard': typeof AuthenticatedAppLeaderboardRoute
   '/_authenticated/_app/membership': typeof AuthenticatedAppMembershipRoute
+  '/_authenticated/_app/more': typeof AuthenticatedAppMoreRoute
   '/_authenticated/_app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/_authenticated/_app/posts': typeof AuthenticatedAppPostsRoute
   '/_authenticated/_app/profile': typeof AuthenticatedAppProfileRoute
@@ -254,11 +282,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calls'
     | '/chat'
+    | '/collabs'
+    | '/community'
     | '/create'
     | '/explore'
     | '/home'
     | '/leaderboard'
     | '/membership'
+    | '/more'
     | '/notifications'
     | '/posts'
     | '/profile'
@@ -279,11 +310,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/calls'
     | '/chat'
+    | '/collabs'
+    | '/community'
     | '/create'
     | '/explore'
     | '/home'
     | '/leaderboard'
     | '/membership'
+    | '/more'
     | '/notifications'
     | '/posts'
     | '/profile'
@@ -306,11 +340,14 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/calls'
     | '/_authenticated/_app/chat'
+    | '/_authenticated/_app/collabs'
+    | '/_authenticated/_app/community'
     | '/_authenticated/_app/create'
     | '/_authenticated/_app/explore'
     | '/_authenticated/_app/home'
     | '/_authenticated/_app/leaderboard'
     | '/_authenticated/_app/membership'
+    | '/_authenticated/_app/more'
     | '/_authenticated/_app/notifications'
     | '/_authenticated/_app/posts'
     | '/_authenticated/_app/profile'
@@ -396,6 +433,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppChatRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/collabs': {
+      id: '/_authenticated/_app/collabs'
+      path: '/collabs'
+      fullPath: '/collabs'
+      preLoaderRoute: typeof AuthenticatedAppCollabsRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/community': {
+      id: '/_authenticated/_app/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof AuthenticatedAppCommunityRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/create': {
       id: '/_authenticated/_app/create'
       path: '/create'
@@ -429,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/membership'
       fullPath: '/membership'
       preLoaderRoute: typeof AuthenticatedAppMembershipRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/more': {
+      id: '/_authenticated/_app/more'
+      path: '/more'
+      fullPath: '/more'
+      preLoaderRoute: typeof AuthenticatedAppMoreRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/notifications': {
@@ -515,11 +573,14 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRoute
   AuthenticatedAppCallsRoute: typeof AuthenticatedAppCallsRoute
   AuthenticatedAppChatRoute: typeof AuthenticatedAppChatRoute
+  AuthenticatedAppCollabsRoute: typeof AuthenticatedAppCollabsRoute
+  AuthenticatedAppCommunityRoute: typeof AuthenticatedAppCommunityRoute
   AuthenticatedAppCreateRoute: typeof AuthenticatedAppCreateRoute
   AuthenticatedAppExploreRoute: typeof AuthenticatedAppExploreRoute
   AuthenticatedAppHomeRoute: typeof AuthenticatedAppHomeRoute
   AuthenticatedAppLeaderboardRoute: typeof AuthenticatedAppLeaderboardRoute
   AuthenticatedAppMembershipRoute: typeof AuthenticatedAppMembershipRoute
+  AuthenticatedAppMoreRoute: typeof AuthenticatedAppMoreRoute
   AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
   AuthenticatedAppPostsRoute: typeof AuthenticatedAppPostsRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
@@ -537,11 +598,14 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppAdminRoute: AuthenticatedAppAdminRoute,
   AuthenticatedAppCallsRoute: AuthenticatedAppCallsRoute,
   AuthenticatedAppChatRoute: AuthenticatedAppChatRoute,
+  AuthenticatedAppCollabsRoute: AuthenticatedAppCollabsRoute,
+  AuthenticatedAppCommunityRoute: AuthenticatedAppCommunityRoute,
   AuthenticatedAppCreateRoute: AuthenticatedAppCreateRoute,
   AuthenticatedAppExploreRoute: AuthenticatedAppExploreRoute,
   AuthenticatedAppHomeRoute: AuthenticatedAppHomeRoute,
   AuthenticatedAppLeaderboardRoute: AuthenticatedAppLeaderboardRoute,
   AuthenticatedAppMembershipRoute: AuthenticatedAppMembershipRoute,
+  AuthenticatedAppMoreRoute: AuthenticatedAppMoreRoute,
   AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
   AuthenticatedAppPostsRoute: AuthenticatedAppPostsRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
