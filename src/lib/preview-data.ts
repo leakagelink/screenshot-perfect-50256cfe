@@ -9,21 +9,30 @@ export type PreviewPerson = {
   username: string;
   avatar_url: null;
   is_verified: boolean;
+  /** True only for the seeded sample creators, who have a profile page to open. */
+  has_profile: boolean;
 };
 
-const person = (id: string, display_name: string, username: string, is_verified = false): PreviewPerson => ({
+const person = (
+  id: string,
+  display_name: string,
+  username: string,
+  is_verified = false,
+  has_profile = false,
+): PreviewPerson => ({
   id,
   display_name,
   username,
   avatar_url: null,
   is_verified,
+  has_profile,
 });
 
 export const PEOPLE = {
-  maya: person("p-maya", "Maya Okafor", "maya.moves", true),
-  rafa: person("p-rafa", "Rafa Mendes", "chef.rafa", true),
-  freya: person("p-freya", "Freya Lind", "freya.outdoors"),
-  dario: person("p-dario", "Dario Conti", "dario.strings", true),
+  maya: person("p-maya", "Maya Okafor", "maya.moves", true, true),
+  rafa: person("p-rafa", "Rafa Mendes", "chef.rafa", true, true),
+  freya: person("p-freya", "Freya Lind", "freya.outdoors", false, true),
+  dario: person("p-dario", "Dario Conti", "dario.strings", true, true),
   noor: person("p-noor", "Noor Siddiqui", "noor.draws"),
   kabir: person("p-kabir", "Kabir Anand", "kabir.fit"),
   anika: person("p-anika", "Anika Rao", "anika.eats"),

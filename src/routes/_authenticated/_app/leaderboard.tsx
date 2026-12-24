@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Crown } from "lucide-react";
 
 import { Page, PageTitle } from "@/components/page-parts";
-import { PreviewNotice } from "@/components/preview-notice";
+import { PersonLink, PreviewNotice } from "@/components/preview-notice";
 import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
 import { pageMeta } from "@/lib/head";
 import { PREVIEW_LEADERBOARD, type LeaderboardKind, type LeaderboardRow } from "@/lib/preview-data";
@@ -88,13 +88,13 @@ function Leaderboard() {
           <li key={row.person.id} className="grid grid-cols-[2rem_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-3">
             <span className="text-center font-display font-bold text-muted-foreground">{index + 4}</span>
             <UserAvatar person={row.person} />
-            <Link to="/u/$username" params={{ username: row.person.username }} className="min-w-0 hover:underline">
+            <PersonLink person={row.person} className="min-w-0 hover:underline">
               <span className="flex items-center gap-1">
                 <span className="truncate font-semibold">{row.person.display_name}</span>
                 {row.person.is_verified ? <VerifiedBadge /> : null}
               </span>
               <span className="block truncate text-xs text-muted-foreground">@{row.person.username}</span>
-            </Link>
+            </PersonLink>
             <span className="text-right text-sm font-semibold">{formatCount(row.value)}</span>
           </li>
         ))}
@@ -111,9 +111,9 @@ function Podium({ row, place }: { row: LeaderboardRow; place: 1 | 2 | 3 }) {
         {place === 1 ? <Crown className="absolute -top-6 left-1/2 size-6 -translate-x-1/2 text-primary" aria-hidden /> : null}
         <UserAvatar person={row.person} className={cn("mx-auto border-2 border-primary", place === 1 ? "size-20 text-2xl" : "size-14 text-lg")} />
       </div>
-      <Link to="/u/$username" params={{ username: row.person.username }} className="mt-2 block truncate text-sm font-semibold hover:underline">
+      <PersonLink person={row.person} className="mt-2 block truncate text-sm font-semibold hover:underline">
         {row.person.display_name}
-      </Link>
+      </PersonLink>
       <p className="text-xs text-muted-foreground">{formatCount(row.value)}</p>
       <div
         className={cn(

@@ -47,3 +47,4 @@ use the editor.
 
 
 - Calling billing is verified against LiveKit room presence in authenticated server functions; only service-role code calls `_call_sync`, and all member data access stays in `api.ts`. Why: browser claims must not start billing or modify balances.
+- Screens without saved data yet read `src/lib/preview-data.ts` and show `<PreviewNotice />`; when a feature gets real tables, move its reads to `api.ts` and remove its sample data and notice. Why: example content must never look like real member activity.

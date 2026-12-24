@@ -26,5 +26,8 @@ Calling service credentials are absent: real media calls and production room cle
 - Phone/OTP sign-in — waits on an SMS provider the owner chooses.
 - Video hosting on Cloudflare Stream or Mux (adaptive streaming) — waits on the owner's account/keys; videos are stored in Lovable Cloud storage until then.
 - Phase 3 real audio/video calls, automatic room termination and two-person end-to-end checks — wait on LiveKit credentials. Calling packs also wait on Razorpay. Draft calling pack prices, minimum age 18 and refund window 10 seconds await owner confirmation.
-- Phase 4 – Social engagement: chat/messaging, notifications, missions, streaks, leaderboards, collaboration marketplace, duet/remix, polls, Q&A, AMA.
+- Phase 4 – Social engagement: screens only, on sample content (owner asked for UI without backend). Chat with requests,
+  Notifications, Rewards (missions, streak, badges), Leaderboard, Collabs, Community (polls, Q&A, AMA), More hub and the
+  Duet/remix sheet are built and labelled "Sample preview". Still to do: saved data, real-time delivery, real mission
+  progress and coin rewards (through `_ledger()`), real rankings, duet/remix recording, admin controls for these.
 - Phase 5 – Production hardening: security audit, video streaming optimisation, payment verification, fraud detection, push notifications (Firebase).

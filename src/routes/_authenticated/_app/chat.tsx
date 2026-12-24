@@ -3,7 +3,7 @@ import { ArrowLeft, Check, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { EmptyState, Page, PageTitle } from "@/components/page-parts";
-import { PreviewNotice } from "@/components/preview-notice";
+import { PersonLink, PreviewNotice } from "@/components/preview-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
@@ -188,14 +188,12 @@ function Thread({
         </Button>
         <UserAvatar person={chat.person} className="lg:col-start-1" />
         <div className="min-w-0">
-          <Link
-            to="/u/$username"
-            params={{ username: chat.person.username }}
+          <PersonLink person={chat.person}
             className="flex items-center gap-1 font-semibold hover:underline"
           >
             <span className="truncate">{chat.person.display_name}</span>
             {chat.person.is_verified ? <VerifiedBadge /> : null}
-          </Link>
+          </PersonLink>
           <p className="truncate text-xs text-muted-foreground">
             {chat.online ? "Online now" : `@${chat.person.username}`}
           </p>

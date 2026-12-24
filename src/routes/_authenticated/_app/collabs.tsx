@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, Page, PageTitle } from "@/components/page-parts";
-import { PreviewNotice } from "@/components/preview-notice";
+import { PersonLink, PreviewNotice } from "@/components/preview-notice";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -78,13 +78,13 @@ function Collabs() {
               <li key={item.id} className="rounded-2xl border border-border bg-card p-4">
                 <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
                   <UserAvatar person={item.person} />
-                  <Link to="/u/$username" params={{ username: item.person.username }} className="min-w-0 hover:underline">
+                  <PersonLink person={item.person} className="min-w-0 hover:underline">
                     <span className="flex items-center gap-1">
                       <span className="truncate text-sm font-semibold">{item.person.display_name}</span>
                       {item.person.is_verified ? <VerifiedBadge /> : null}
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">@{item.person.username}</span>
-                  </Link>
+                  </PersonLink>
                   <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{item.type}</span>
                 </div>
                 <h2 className="mt-3 font-semibold">{item.title}</h2>

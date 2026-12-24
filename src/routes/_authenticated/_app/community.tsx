@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Page, PageTitle } from "@/components/page-parts";
-import { PreviewNotice } from "@/components/preview-notice";
+import { PersonLink, PreviewNotice } from "@/components/preview-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UserAvatar, VerifiedBadge } from "@/components/user-avatar";
@@ -57,13 +57,13 @@ function Byline({ person, note }: { person: PreviewPerson; note: string }) {
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
       <UserAvatar person={person} />
-      <Link to="/u/$username" params={{ username: person.username }} className="min-w-0 hover:underline">
+      <PersonLink person={person} className="min-w-0 hover:underline">
         <span className="flex items-center gap-1">
           <span className="truncate text-sm font-semibold">{person.display_name}</span>
           {person.is_verified ? <VerifiedBadge /> : null}
         </span>
         <span className="block truncate text-xs text-muted-foreground">{note}</span>
-      </Link>
+      </PersonLink>
     </div>
   );
 }
